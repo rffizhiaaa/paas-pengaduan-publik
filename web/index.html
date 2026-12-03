@@ -18,7 +18,7 @@
       border: 1px solid rgba(24, 24, 27, 0.09);
     }
     .hero-bg {
-      background-image: linear-gradient(180deg, rgba(18, 18, 20, 0.42) 0%, rgba(18, 18, 20, 0.72) 100%), url('/banner.jpg?v=4');
+      background-image: linear-gradient(180deg, rgba(18, 18, 20, 0.45) 0%, rgba(18, 18, 20, 0.78) 100%), url('/banner.jpg?v=4');
       background-size: cover;
       background-position: center;
     }
@@ -65,10 +65,10 @@
 
   <!-- Navbar Bersih -->
   <header class="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-zinc-900/[0.06]">
-    <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
-      <a href="#" class="text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2">
+      <a href="#" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
         <span>LaporCimahi</span>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700">PaaS K5</span>
+        <span class="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700">PaaS K5</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-600">
@@ -77,46 +77,46 @@
         <a href="#daftar-laporan" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
       </nav>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <div id="status-badge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-700">
           <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="status-text">Memeriksa...</span>
         </div>
 
         <button id="btn-admin-nav" onclick="klikTombolAdmin()"
-          class="px-3.5 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer">
+          class="px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer shrink-0">
           🔒 Admin
         </button>
 
-        <a href="#buat-laporan" class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition">
+        <a href="#buat-laporan" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
           Lapor
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-5 md:px-8 pt-6 pb-20 space-y-16">
+  <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-12 sm:space-y-16">
 
     <!-- Hero Section -->
     <section class="relative">
-      <div class="hero-bg rounded-[28px] md:rounded-[36px] min-h-[380px] md:min-h-[440px] flex flex-col items-center justify-center text-center px-6 py-16 shadow-sm">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/90 text-xs font-medium mb-5 border border-white/20">
+      <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[340px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-12 pb-20 sm:py-16 shadow-sm">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/95 text-[11px] sm:text-xs font-medium mb-4 border border-white/20">
           Koridor Jl. Mahar Martanegara • Kota Cimahi
         </span>
-        <h1 class="text-3xl sm:text-5xl md:text-[54px] font-medium tracking-tight text-white leading-[1.12] max-w-2xl">
+        <h1 class="text-2xl sm:text-5xl md:text-[54px] font-medium tracking-tight text-white leading-[1.15] max-w-2xl">
           Laporkan kerusakan.<br/>Wujudkan kota nyaman.
         </h1>
-        <p class="mt-4 text-sm md:text-base text-white/80 max-w-lg font-normal">
+        <p class="mt-3 sm:mt-4 text-xs sm:text-base text-white/85 max-w-lg font-normal leading-relaxed">
           Pantau dan sampaikan kondisi fasilitas umum secara real-time beserta bukti foto lapangan.
         </p>
       </div>
 
-      <!-- Floating Pill Bar -->
-      <div class="max-w-3xl mx-auto -mt-8 relative z-10 px-3">
-        <div class="bg-white rounded-full p-2.5 pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-          <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
-            <div class="py-1 sm:pr-4">
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Kategori</label>
+      <!-- Floating Filter Bar: Proporsional di HP (rounded-3xl) & Kapsul di Desktop (md:rounded-full) -->
+      <div class="max-w-3xl mx-auto -mt-12 sm:-mt-8 relative z-10 px-2 sm:px-4">
+        <div class="bg-white rounded-3xl md:rounded-full p-4 md:p-2.5 md:pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-2">
+          <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80">
+            <div class="pb-2.5 md:py-1 md:pr-4">
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Kategori</label>
               <select id="quick-kategori" class="w-full text-xs font-medium text-zinc-800 bg-transparent focus:outline-none cursor-pointer">
                 <option value="Semua">Semua Infrastruktur</option>
                 <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
@@ -125,26 +125,27 @@
                 <option value="Drainase">Drainase Tersumbat</option>
               </select>
             </div>
-            <div class="py-1 sm:px-4">
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Wilayah</label>
+            <div class="py-2.5 md:py-1 md:px-4">
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Wilayah</label>
               <div class="text-xs font-medium text-zinc-800 truncate">Jl. Mahar Martanegara</div>
             </div>
-            <div class="py-1 sm:pl-4">
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Cari Laporan</label>
+            <div class="pt-2.5 md:py-1 md:pl-4">
+              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Cari Laporan</label>
               <input id="quick-search" type="text" placeholder="Ketik patokan lokasi..." class="w-full text-xs font-medium text-zinc-800 placeholder-zinc-400 bg-transparent focus:outline-none" />
             </div>
           </div>
-          <button onclick="terapkanFilterCepat()" class="w-full sm:w-11 h-11 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center transition shrink-0 cursor-pointer" title="Cari & Filter">
+          <button onclick="terapkanFilterCepat()" class="w-full md:w-11 h-11 rounded-2xl md:rounded-full bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition shrink-0 cursor-pointer text-xs font-medium" title="Cari & Filter">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
             </svg>
+            <span class="md:hidden">Cari Pengaduan</span>
           </button>
         </div>
       </div>
 
-      <div class="mt-10 text-center">
-        <p class="text-xs text-zinc-400 font-medium mb-4">Terintegrasi dengan layanan infrastruktur & cloud</p>
-        <div class="flex flex-wrap items-center justify-center gap-8 md:gap-14 text-zinc-400 font-semibold text-sm tracking-tight">
+      <div class="mt-8 sm:mt-10 text-center px-2">
+        <p class="text-[11px] sm:text-xs text-zinc-400 font-medium mb-3 sm:mb-4">Terintegrasi dengan layanan infrastruktur & cloud</p>
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 sm:gap-12 text-zinc-400 font-semibold text-xs sm:text-sm tracking-tight">
           <span>PEMKOT CIMAHI</span>
           <span>DINAS PUPR</span>
           <span>DLH CIMAHI</span>
@@ -155,55 +156,55 @@
     </section>
 
     <!-- Statistik -->
-    <section id="statistik" class="space-y-8">
-      <div class="text-center max-w-xl mx-auto">
-        <h2 class="text-xl md:text-2xl font-medium tracking-tight text-zinc-900">
+    <section id="statistik" class="space-y-6 sm:space-y-8">
+      <div class="text-center max-w-xl mx-auto px-2">
+        <h2 class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900">
           Pelaporan warga yang transparan, terukur, dan langsung terhubung ke pusat data.
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-3xl p-6 editorial-border flex flex-col justify-between min-h-[155px]">
-          <span class="text-xs text-zinc-400 font-medium">Total Laporan</span>
-          <div class="mt-4 flex items-baseline gap-1">
-            <span id="stat-total" class="text-5xl font-normal tracking-tighter text-zinc-950">0</span>
-            <span class="text-xs text-zinc-400">berkas</span>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Total Laporan</span>
+          <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
+            <span id="stat-total" class="text-4xl sm:text-5xl font-normal tracking-tighter text-zinc-950">0</span>
+            <span class="text-[11px] sm:text-xs text-zinc-400">berkas</span>
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-6 editorial-border flex flex-col justify-between min-h-[155px]">
-          <span class="text-xs text-zinc-400 font-medium">Menunggu / Diproses</span>
-          <div class="mt-4 flex items-baseline gap-1">
-            <span id="stat-pending" class="text-5xl font-normal tracking-tighter text-amber-600">0</span>
-            <span class="text-xs text-zinc-400">aktif</span>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Menunggu / Proses</span>
+          <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
+            <span id="stat-pending" class="text-4xl sm:text-5xl font-normal tracking-tighter text-amber-600">0</span>
+            <span class="text-[11px] sm:text-xs text-zinc-400">aktif</span>
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-6 editorial-border flex flex-col justify-between min-h-[155px]">
-          <span class="text-xs text-zinc-400 font-medium">Selesai Ditangani</span>
-          <div class="mt-4 flex items-baseline gap-1">
-            <span id="stat-selesai" class="text-5xl font-normal tracking-tighter text-emerald-600">0</span>
-            <span class="text-xs text-zinc-400">tuntas</span>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Selesai Ditangani</span>
+          <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
+            <span id="stat-selesai" class="text-4xl sm:text-5xl font-normal tracking-tighter text-emerald-600">0</span>
+            <span class="text-[11px] sm:text-xs text-zinc-400">tuntas</span>
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-6 editorial-border flex flex-col justify-between min-h-[155px]">
-          <span class="text-xs text-zinc-400 font-medium">Kategori Terbanyak</span>
-          <div class="mt-4">
-            <span id="stat-top" class="text-2xl font-medium tracking-tight text-zinc-900">-</span>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Kategori Terbanyak</span>
+          <div class="mt-3 sm:mt-4">
+            <span id="stat-top" class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900 break-words">-</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Main Workspace -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
 
       <!-- Form Buat Laporan -->
-      <div id="buat-laporan" class="lg:col-span-5 bg-white rounded-[28px] p-6 md:p-8 editorial-border">
-        <div class="mb-6">
+      <div id="buat-laporan" class="lg:col-span-5 bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
+        <div class="mb-5 sm:mb-6">
           <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Formulir Warga</span>
-          <h3 class="text-2xl font-medium tracking-tight text-zinc-950 mt-1">Buat Laporan Baru</h3>
+          <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-1">Buat Laporan Baru</h3>
           <p class="text-xs text-zinc-500 mt-1">Lengkapi detail lokasi sekitar Jl. Mahar Martanegara dan lampirkan foto bukti.</p>
         </div>
 
@@ -227,7 +228,7 @@
 
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">Lokasi / Patokan</label>
-            <input type="text" id="lokasi" required placeholder="Contoh: Depan SPBU Jl. Mahar Martanegara"
+            <input type="text" id="lokasi" required placeholder="Contoh: Depan SMKN 1 Cimahi"
               class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
           </div>
 
@@ -260,14 +261,14 @@
 
       <!-- Daftar Pengaduan -->
       <div id="daftar-laporan" class="lg:col-span-7 space-y-5">
-        <div class="bg-white rounded-[28px] p-6 md:p-8 editorial-border">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-100">
+        <div class="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-zinc-100">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
                 <span id="admin-mode-tag" class="hidden px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">Mode Admin Aktif</span>
               </div>
-              <h3 class="text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
+              <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
             </div>
             <button onclick="muatLaporan()" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
               ↻ Muat Ulang
@@ -276,15 +277,15 @@
 
           <!-- Filter Pills -->
           <div id="filter-pills" class="flex flex-wrap gap-2 py-4">
-            <button data-kat="Semua" class="pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer">Semua</button>
-            <button data-kat="Jalan Rusak" class="pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Jalan Rusak</button>
-            <button data-kat="Sampah" class="pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Sampah</button>
-            <button data-kat="Lampu Jalan" class="pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lampu Jalan</button>
-            <button data-kat="Drainase" class="pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Drainase</button>
+            <button data-kat="Semua" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer">Semua</button>
+            <button data-kat="Jalan Rusak" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Jalan Rusak</button>
+            <button data-kat="Sampah" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Sampah</button>
+            <button data-kat="Lampu Jalan" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lampu Jalan</button>
+            <button data-kat="Drainase" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Drainase</button>
           </div>
 
           <!-- List Container -->
-          <div id="list-pengaduan" class="space-y-4 mt-2">
+          <div id="list-pengaduan" class="space-y-4 mt-1">
             <div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">
               Memuat data pengaduan...
             </div>
@@ -295,7 +296,7 @@
     </section>
   </main>
 
-  <footer class="border-t border-zinc-900/[0.06] py-8 text-center text-xs text-zinc-400">
+  <footer class="border-t border-zinc-900/[0.06] py-8 px-4 text-center text-xs text-zinc-400">
     LaporCimahi • Layanan Aspirasi Infrastruktur Jl. Mahar Martanegara — PaaS Kelompok 5 (XII SIJA B)
   </footer>
 
@@ -335,12 +336,12 @@
       const btn = document.getElementById('btn-admin-nav');
       const tag = document.getElementById('admin-mode-tag');
       if (adminPass) {
-        btn.innerHTML = '🔓 Keluar Admin';
-        btn.className = 'px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer';
+        btn.innerHTML = '🔓 Keluar';
+        btn.className = 'px-3 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer shrink-0';
         tag.classList.remove('hidden');
       } else {
         btn.innerHTML = '🔒 Admin';
-        btn.className = 'px-3.5 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer';
+        btn.className = 'px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer shrink-0';
         tag.classList.add('hidden');
       }
     }
@@ -469,9 +470,9 @@
     function updatePillUI() {
       document.querySelectorAll('.pill-btn').forEach(b => {
         if (b.dataset.kat === filterAktif) {
-          b.className = 'pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer';
+          b.className = 'pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer';
         } else {
-          b.className = 'pill-btn px-4 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer';
+          b.className = 'pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer';
         }
       });
     }
@@ -541,8 +542,8 @@
         const tanggal = item.createdAt ? new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Baru saja';
         const kontrolAdmin = adminPass ? `
           <div class="mt-4 pt-3 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-zinc-400 mr-1">Set Status:</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-zinc-400 mr-1">Status:</span>
               <button onclick="ubahStatus('${item._id}', 'Menunggu')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-amber-50 text-zinc-700 cursor-pointer">Menunggu</button>
               <button onclick="ubahStatus('${item._id}', 'Diproses')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-sky-50 text-sky-700 cursor-pointer">Diproses</button>
               <button onclick="ubahStatus('${item._id}', 'Selesai')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-emerald-50 text-emerald-700 cursor-pointer">Selesai</button>
@@ -554,7 +555,7 @@
         ` : '';
 
         return `
-          <article class="rounded-2xl bg-[#F8F7F4] p-5 editorial-border transition hover:border-zinc-300">
+          <article class="rounded-2xl bg-[#F8F7F4] p-4 sm:p-5 editorial-border transition hover:border-zinc-300">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
