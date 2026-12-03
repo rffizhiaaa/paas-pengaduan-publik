@@ -3,69 +3,93 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+const MONGO_URL = process.env.MONGO_URL || 'mongodb://mongo:27017/pengaduan';
+const ADMIN_PASS = process.env.ADMIN_PASS || 'admin123';
+
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static('public'));
 
-const MONGO_URL = process.env.MONGO_URL || 'mongodb://admin:Mongo2026Aman!@pengaduan-mongo:27017/pengaduan?authSource=admin';
+mongoose.connect(MONGO_URL)
+  .then(() => console.log('Terhubung ke MongoDB'))
+  .catch(err => console.error('Gagal koneksi MongoDB:', err));
 
 const pengaduanSchema = new mongoose.Schema({
+  nama: { type: String, required: true },
   kategori: { type: String, required: true },
   lokasi: { type: String, required: true },
   deskripsi: { type: String, required: true },
-  fotoUrl: { type: String, default: '' },
-  status: { type: String, default: 'baru' },
-  dibuatPada: { type: Date, default: Date.now }
+  foto: { type: String, default: '' },
+  status: { type: String, default: 'Menunggu' },
+  createdAt: { type: Date, default: Date.now }
 });
 
 const Pengaduan = mongoose.model('Pengaduan', pengaduanSchema);
 
+// Middleware cek akses admin
+function cekAdmin(req, res, next) {
+  const pass = req.headers['x-admin-pass'];
+  if (pass !== ADMIN_PASS) {
+    return res.status(401).json({ error: 'Akses ditolak: Password admin salah' });
+  }
+  next();
+}
+
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', database: mongoose.connection.readyState === 1 ? 'terhubung' : 'belum terhubung' });
+  res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
+});
+
+app.post('/api/admin/login', (req, res) => {
+  const { password } = req.body;
+  if (password === ADMIN_PASS) {
+    return res.json({ success: true });
+  }
+  res.status(401).json({ success: false, error: 'Password admin salah' });
 });
 
 app.get('/api/pengaduan', async (req, res) => {
-  const data = await Pengaduan.find().sort({ dibuatPada: -1 });
-  res.json(data);
+  try {
+    const data = await Pengaduan.find().sort({ createdAt: -1 });
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: 'Gagal mengambil data' });
+  }
 });
 
 app.post('/api/pengaduan', async (req, res) => {
   try {
-    const baru = await Pengaduan.create(req.body);
-    res.status(201).json(baru);
+    const item = new Pengaduan(req.body);
+    await item.save();
+    res.status(201).json(item);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: 'Data tidak valid' });
   }
 });
 
-app.patch('/api/pengaduan/:id', async (req, res) => {
+app.patch('/api/pengaduan/:id', cekAdmin, async (req, res) => {
   try {
+    const { status } = req.body;
     const updated = await Pengaduan.findByIdAndUpdate(
       req.params.id,
-      { status: req.body.status },
+      { status },
       { new: true }
     );
+    if (!updated) return res.status(404).json({ error: 'Laporan tidak ditemukan' });
     res.json(updated);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: 'Gagal memperbarui status' });
   }
 });
 
-app.delete('/api/pengaduan/:id', async (req, res) => {
+app.delete('/api/pengaduan/:id', cekAdmin, async (req, res) => {
   try {
-    await Pengaduan.findByIdAndDelete(req.params.id);
-    res.json({ ok: true });
+    const deleted = await Pengaduan.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Laporan tidak ditemukan' });
+    res.json({ success: true });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).json({ error: 'Gagal menghapus laporan' });
   }
 });
 
-const PORT = process.env.PORT || 3000;
-
-mongoose.connect(MONGO_URL).then(() => {
-  console.log('MongoDB terhubung');
-  app.listen(PORT, () => console.log('API berjalan di port ' + PORT));
-}).catch(err => {
-  console.error('Gagal terhubung ke MongoDB:', err.message);
-  process.exit(1);
-});
+app.listen(PORT, () => console.log(`API berjalan di port ${PORT}`));

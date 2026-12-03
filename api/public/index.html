@@ -22,7 +22,6 @@
       background-size: cover;
       background-position: center;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #F8F7F4; }
     ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 99px; }
@@ -30,7 +29,7 @@
 </head>
 <body class="antialiased selection:bg-zinc-900 selection:text-white">
 
-  <!-- Preloader Minimalis ala Referensi -->
+  <!-- Preloader Minimalis -->
   <div id="preloader" class="fixed inset-0 z-50 bg-[#F8F7F4] flex flex-col justify-between p-8 md:p-14 transition-opacity duration-500">
     <div class="text-sm font-semibold tracking-tight text-zinc-900 text-center">LaporCimahi.</div>
     <div class="my-auto">
@@ -42,6 +41,26 @@
       </div>
     </div>
     <div class="text-xs text-zinc-400 text-center">Jl. Mahar Martanegara • Sistem Aspirasi Infrastruktur</div>
+  </div>
+
+  <!-- Modal Login Admin -->
+  <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[28px] p-6 md:p-8 max-w-sm w-full editorial-border shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Otorisasi Petugas</span>
+        <button onclick="tutupModalAdmin()" class="text-zinc-400 hover:text-zinc-900 text-sm cursor-pointer">✕</button>
+      </div>
+      <h3 class="text-xl font-semibold text-zinc-950">Login Mode Admin</h3>
+      <p class="text-xs text-zinc-500 mt-1 mb-5">Masukkan kata sandi petugas untuk mengelola status dan menghapus laporan.</p>
+      <form id="form-login-admin" class="space-y-4">
+        <input type="password" id="input-admin-pass" required placeholder="Kata sandi admin..."
+          class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900" />
+        <p id="login-error" class="hidden text-xs text-rose-600">Password salah, silakan coba lagi.</p>
+        <button type="submit" class="w-full py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer">
+          Masuk sebagai Admin
+        </button>
+      </form>
+    </div>
   </div>
 
   <!-- Navbar Bersih -->
@@ -58,13 +77,19 @@
         <a href="#daftar-laporan" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
       </nav>
 
-      <div class="flex items-center gap-3">
-        <div id="status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-700">
+      <div class="flex items-center gap-2.5">
+        <div id="status-badge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-700">
           <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="status-text">Memeriksa...</span>
         </div>
+
+        <button id="btn-admin-nav" onclick="klikTombolAdmin()"
+          class="px-3.5 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer">
+          🔒 Admin
+        </button>
+
         <a href="#buat-laporan" class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition">
-          Lapor Sekarang
+          Lapor
         </a>
       </div>
     </div>
@@ -72,7 +97,7 @@
 
   <main class="max-w-6xl mx-auto px-5 md:px-8 pt-6 pb-20 space-y-16">
 
-    <!-- Hero Section dengan Foto Jl. Mahar Martanegara & Floating Pill Search/Filter -->
+    <!-- Hero Section -->
     <section class="relative">
       <div class="hero-bg rounded-[28px] md:rounded-[36px] min-h-[380px] md:min-h-[440px] flex flex-col items-center justify-center text-center px-6 py-16 shadow-sm">
         <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/90 text-xs font-medium mb-5 border border-white/20">
@@ -86,7 +111,7 @@
         </p>
       </div>
 
-      <!-- Floating Pill Bar ala WayGO -->
+      <!-- Floating Pill Bar -->
       <div class="max-w-3xl mx-auto -mt-8 relative z-10 px-3">
         <div class="bg-white rounded-full p-2.5 pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
           <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
@@ -117,7 +142,6 @@
         </div>
       </div>
 
-      <!-- Baris Mitra / Instansi Terkait -->
       <div class="mt-10 text-center">
         <p class="text-xs text-zinc-400 font-medium mb-4">Terintegrasi dengan layanan infrastruktur & cloud</p>
         <div class="flex flex-wrap items-center justify-center gap-8 md:gap-14 text-zinc-400 font-semibold text-sm tracking-tight">
@@ -130,7 +154,7 @@
       </div>
     </section>
 
-    <!-- Editorial Statement + Grid Statistik Besar ala Angka Tarif di Video -->
+    <!-- Statistik -->
     <section id="statistik" class="space-y-8">
       <div class="text-center max-w-xl mx-auto">
         <h2 class="text-xl md:text-2xl font-medium tracking-tight text-zinc-900">
@@ -148,10 +172,10 @@
         </div>
 
         <div class="bg-white rounded-3xl p-6 editorial-border flex flex-col justify-between min-h-[155px]">
-          <span class="text-xs text-zinc-400 font-medium">Menunggu Tindak Lanjut</span>
+          <span class="text-xs text-zinc-400 font-medium">Menunggu / Diproses</span>
           <div class="mt-4 flex items-baseline gap-1">
             <span id="stat-pending" class="text-5xl font-normal tracking-tighter text-amber-600">0</span>
-            <span class="text-xs text-zinc-400">antrean</span>
+            <span class="text-xs text-zinc-400">aktif</span>
           </div>
         </div>
 
@@ -172,10 +196,10 @@
       </div>
     </section>
 
-    <!-- Main Workspace: Split Editorial Cards -->
+    <!-- Main Workspace -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-      <!-- Kolom Kiri: Form Buat Laporan Baru -->
+      <!-- Form Buat Laporan -->
       <div id="buat-laporan" class="lg:col-span-5 bg-white rounded-[28px] p-6 md:p-8 editorial-border">
         <div class="mb-6">
           <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Formulir Warga</span>
@@ -234,12 +258,15 @@
         </form>
       </div>
 
-      <!-- Kolom Kanan: Daftar Pengaduan Masuk -->
+      <!-- Daftar Pengaduan -->
       <div id="daftar-laporan" class="lg:col-span-7 space-y-5">
         <div class="bg-white rounded-[28px] p-6 md:p-8 editorial-border">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-100">
             <div>
-              <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
+                <span id="admin-mode-tag" class="hidden px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">Mode Admin Aktif</span>
+              </div>
               <h3 class="text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
             </div>
             <button onclick="muatLaporan()" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
@@ -277,8 +304,8 @@
     let filterAktif = 'Semua';
     let kataKunci = '';
     let fotoBase64 = '';
+    let adminPass = sessionStorage.getItem('adminPass') || '';
 
-    // Animasi Preloader 0% -> 100%
     window.addEventListener('DOMContentLoaded', () => {
       let progress = 0;
       const numEl = document.getElementById('loader-num');
@@ -299,9 +326,93 @@
         barEl.style.width = progress + '%';
       }, 70);
 
+      updateAdminUI();
       cekHealth();
       muatLaporan();
     });
+
+    function updateAdminUI() {
+      const btn = document.getElementById('btn-admin-nav');
+      const tag = document.getElementById('admin-mode-tag');
+      if (adminPass) {
+        btn.innerHTML = '🔓 Keluar Admin';
+        btn.className = 'px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer';
+        tag.classList.remove('hidden');
+      } else {
+        btn.innerHTML = '🔒 Admin';
+        btn.className = 'px-3.5 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer';
+        tag.classList.add('hidden');
+      }
+    }
+
+    function klikTombolAdmin() {
+      if (adminPass) {
+        adminPass = '';
+        sessionStorage.removeItem('adminPass');
+        updateAdminUI();
+        renderList();
+      } else {
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('input-admin-pass').value = '';
+        document.getElementById('modal-admin').classList.remove('hidden');
+        setTimeout(() => document.getElementById('input-admin-pass').focus(), 100);
+      }
+    }
+
+    function tutupModalAdmin() {
+      document.getElementById('modal-admin').classList.add('hidden');
+    }
+
+    document.getElementById('form-login-admin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('input-admin-pass').value;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pass })
+        });
+        if (!res.ok) throw new Error();
+        adminPass = pass;
+        sessionStorage.setItem('adminPass', pass);
+        tutupModalAdmin();
+        updateAdminUI();
+        renderList();
+      } catch {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+
+    async function ubahStatus(id, statusBaru) {
+      try {
+        const res = await fetch(`/api/pengaduan/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-pass': adminPass
+          },
+          body: JSON.stringify({ status: statusBaru })
+        });
+        if (!res.ok) throw new Error();
+        await muatLaporan();
+      } catch {
+        alert('Gagal mengubah status. Sesi admin mungkin tidak valid.');
+      }
+    }
+
+    async function hapusLaporan(id) {
+      if (!confirm('Yakin ingin menghapus laporan ini secara permanen?')) return;
+      try {
+        const res = await fetch(`/api/pengaduan/${id}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-pass': adminPass }
+        });
+        if (!res.ok) throw new Error();
+        await muatLaporan();
+      } catch {
+        alert('Gagal menghapus laporan.');
+      }
+    }
 
     async function cekHealth() {
       try {
@@ -318,7 +429,6 @@
       }
     }
 
-    // Kompresi gambar otomatis ke max 900px JPEG
     document.getElementById('foto-input').addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -348,7 +458,6 @@
       document.getElementById('preview-wrap').classList.add('hidden');
     }
 
-    // Filter pill click
     document.querySelectorAll('.pill-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         filterAktif = btn.dataset.kat;
@@ -407,6 +516,13 @@
       }
     }
 
+    function badgeStatus(status) {
+      const s = (status || 'Menunggu').toLowerCase();
+      if (s === 'selesai') return '<span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">Selesai</span>';
+      if (s === 'diproses') return '<span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-sky-100 text-sky-700">Diproses</span>';
+      return '<span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Menunggu</span>';
+    }
+
     function renderList() {
       const container = document.getElementById('list-pengaduan');
       const filtered = semuaData.filter(item => {
@@ -422,8 +538,21 @@
       }
 
       container.innerHTML = filtered.map(item => {
-        const isSelesai = (item.status || '').toLowerCase() === 'selesai';
         const tanggal = item.createdAt ? new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Baru saja';
+        const kontrolAdmin = adminPass ? `
+          <div class="mt-4 pt-3 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-zinc-400 mr-1">Set Status:</span>
+              <button onclick="ubahStatus('${item._id}', 'Menunggu')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-amber-50 text-zinc-700 cursor-pointer">Menunggu</button>
+              <button onclick="ubahStatus('${item._id}', 'Diproses')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-sky-50 text-sky-700 cursor-pointer">Diproses</button>
+              <button onclick="ubahStatus('${item._id}', 'Selesai')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-emerald-50 text-emerald-700 cursor-pointer">Selesai</button>
+            </div>
+            <button onclick="hapusLaporan('${item._id}')" class="px-3 py-1 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+              Hapus
+            </button>
+          </div>
+        ` : '';
+
         return `
           <article class="rounded-2xl bg-[#F8F7F4] p-5 editorial-border transition hover:border-zinc-300">
             <div class="flex items-start justify-between gap-3">
@@ -435,11 +564,10 @@
                 <h4 class="text-sm font-semibold text-zinc-900 mt-2">${item.lokasi || '-'}</h4>
                 <p class="text-xs text-zinc-600 mt-1 leading-relaxed">${item.deskripsi || ''}</p>
               </div>
-              <span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium ${isSelesai ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
-                ${isSelesai ? 'Selesai' : 'Menunggu'}
-              </span>
+              ${badgeStatus(item.status)}
             </div>
             ${item.foto ? `<img src="${item.foto}" alt="Bukti lapangan" class="mt-3.5 w-full h-44 object-cover rounded-xl editorial-border" />` : ''}
+            ${kontrolAdmin}
           </article>
         `;
       }).join('');
