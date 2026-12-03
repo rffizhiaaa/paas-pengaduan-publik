@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:4.4
+    container_name: pengaduan-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: Mongo2026Aman!
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - pengaduan-net
+
+  api:
+    build: ./api
+    container_name: pengaduan-api
+    restart: always
+    environment:
+      MONGO_URL: mongodb://admin:Mongo2026Aman!@pengaduan-mongo:27017/pengaduan?authSource=admin
+      PORT: 3000
+    depends_on:
+      - mongo
+    networks:
+      - pengaduan-net
+
+  web:
+    image: nginx:alpine
+    container_name: pengaduan-web
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web/index.html:/usr/share/nginx/html/index.html:ro
+      - ./web/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    networks:
+      - pengaduan-net
+
+volumes:
+  mongo_data:
+
+networks:
+  pengaduan-net:

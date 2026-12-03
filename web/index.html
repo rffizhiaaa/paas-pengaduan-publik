@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layanan Pengaduan Fasilitas Publik</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; background: #f4f6f9; color: #1e293b; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    h1 { color: #0f172a; margin-bottom: 0.25rem; }
+    label { display: block; font-weight: 600; margin-top: 0.9rem; }
+    input, select, textarea, button { width: 100%; padding: 0.65rem; margin-top: 0.35rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; font-weight: 600; border: none; margin-top: 1.2rem; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .item { border-left: 4px solid #2563eb; padding-left: 1rem; margin-bottom: 1rem; }
+    .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pengaduan Fasilitas Publik Warga</h1>
+    <p>Laporkan jalan rusak, tumpukan sampah, atau lampu jalan mati di lingkungan sekitar.</p>
+    <form id="formPengaduan">
+      <label>Kategori Kerusakan</label>
+      <select id="kategori" required>
+        <option value="Jalan Rusak">Jalan Rusak</option>
+        <option value="Sampah Menumpuk">Sampah Menumpuk</option>
+        <option value="Lampu Jalan Mati">Lampu Jalan Mati</option>
+        <option value="Saluran Air / Drainase">Saluran Air / Drainase</option>
+      </select>
+      <label>Lokasi Kejadian</label>
+      <input type="text" id="lokasi" placeholder="Contoh: Jl. Mahar Martanegara No. 12" required>
+      <label>Deskripsi Laporan</label>
+      <textarea id="deskripsi" rows="3" placeholder="Jelaskan kondisi fasilitas publik..." required></textarea>
+      <label>Tautan Foto Bukti (Opsional)</label>
+      <input type="url" id="fotoUrl" placeholder="https://contoh.com/foto-jalan.jpg">
+      <button type="submit">Kirim Pengaduan</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Pengaduan Masuk</h2>
+    <div id="listPengaduan">Memuat data...</div>
+  </div>
+
+  <script>
+    const API_URL = '/api/pengaduan';
+
+    async function muatData() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const container = document.getElementById('listPengaduan');
+      if (!data.length) {
+        container.innerHTML = '<p>Belum ada laporan masuk.</p>';
+        return;
+      }
+      container.innerHTML = data.map(d => `
+        <div class="item">
+          <span class="badge">${d.kategori}</span> <strong>${d.lokasi}</strong>
+          <p>${d.deskripsi}</p>
+          ${d.fotoUrl ? `<a href="${d.fotoUrl}" target="_blank">Lihat Foto Bukti</a><br>` : ''}
+          <small>Status: ${d.status} | ${new Date(d.dibuatPada).toLocaleString('id-ID')}</small>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('formPengaduan').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kategori: document.getElementById('kategori').value,
+          lokasi: document.getElementById('lokasi').value,
+          deskripsi: document.getElementById('deskripsi').value,
+          fotoUrl: document.getElementById('fotoUrl').value
+        })
+      });
+      e.target.reset();
+      muatData();
+    });
+
+    muatData();
+  </script>
+</body>
+</html>
