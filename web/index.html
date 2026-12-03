@@ -74,7 +74,7 @@
       <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-600">
         <a href="#statistik" class="hover:text-zinc-950 transition">Statistik</a>
         <a href="#buat-laporan" class="hover:text-zinc-950 transition">Buat Laporan</a>
-        <a href="#daftar-laporan" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
+        <a href="#daftar-laporan" class="hover:text-zinc-950 transition">Riwayat Pengaduan</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -88,18 +88,19 @@
           🔒 Admin
         </button>
 
-        <a href="#buat-laporan" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
-          Lapor
+        <a href="#daftar-laporan" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
+          <span>Riwayat</span>
+          <span id="nav-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-12 sm:space-y-16">
+  <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-10 sm:space-y-16">
 
     <!-- Hero Section -->
     <section class="relative">
-      <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[340px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-12 pb-20 sm:py-16 shadow-sm">
+      <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[320px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-10 pb-20 sm:py-16 shadow-sm">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/95 text-[11px] sm:text-xs font-medium mb-4 border border-white/20">
           Koridor Jl. Mahar Martanegara • Kota Cimahi
         </span>
@@ -111,7 +112,7 @@
         </p>
       </div>
 
-      <!-- Floating Filter Bar: Proporsional di HP (rounded-3xl) & Kapsul di Desktop (md:rounded-full) -->
+      <!-- Floating Filter Bar -->
       <div class="max-w-3xl mx-auto -mt-12 sm:-mt-8 relative z-10 px-2 sm:px-4">
         <div class="bg-white rounded-3xl md:rounded-full p-4 md:p-2.5 md:pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-2">
           <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80">
@@ -143,28 +144,21 @@
         </div>
       </div>
 
-      <div class="mt-8 sm:mt-10 text-center px-2">
-        <p class="text-[11px] sm:text-xs text-zinc-400 font-medium mb-3 sm:mb-4">Terintegrasi dengan layanan infrastruktur & cloud</p>
-        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 sm:gap-12 text-zinc-400 font-semibold text-xs sm:text-sm tracking-tight">
-          <span>PEMKOT CIMAHI</span>
-          <span>DINAS PUPR</span>
-          <span>DLH CIMAHI</span>
-          <span>DISHUB</span>
-          <span>CLOUD PAAS</span>
-        </div>
+      <!-- Tombol Navigasi Cepat Khusus Mobile -->
+      <div class="lg:hidden grid grid-cols-2 gap-2.5 mt-6 px-2">
+        <a href="#buat-laporan" class="py-3 px-4 rounded-2xl bg-zinc-900 text-white text-xs font-medium text-center shadow-sm">
+          + Buat Laporan
+        </a>
+        <a href="#daftar-laporan" class="py-3 px-4 rounded-2xl bg-white editorial-border text-zinc-900 text-xs font-medium text-center shadow-sm">
+          📋 Riwayat (<span id="mobile-count">0</span>)
+        </a>
       </div>
     </section>
 
     <!-- Statistik -->
     <section id="statistik" class="space-y-6 sm:space-y-8">
-      <div class="text-center max-w-xl mx-auto px-2">
-        <h2 class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900">
-          Pelaporan warga yang transparan, terukur, dan langsung terhubung ke pusat data.
-        </h2>
-      </div>
-
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Total Laporan</span>
           <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
             <span id="stat-total" class="text-4xl sm:text-5xl font-normal tracking-tighter text-zinc-950">0</span>
@@ -172,7 +166,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Menunggu / Proses</span>
           <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
             <span id="stat-pending" class="text-4xl sm:text-5xl font-normal tracking-tighter text-amber-600">0</span>
@@ -180,7 +174,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Selesai Ditangani</span>
           <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
             <span id="stat-selesai" class="text-4xl sm:text-5xl font-normal tracking-tighter text-emerald-600">0</span>
@@ -188,7 +182,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Kategori Terbanyak</span>
           <div class="mt-3 sm:mt-4">
             <span id="stat-top" class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900 break-words">-</span>
@@ -259,7 +253,7 @@
         </form>
       </div>
 
-      <!-- Daftar Pengaduan -->
+      <!-- Riwayat / Daftar Pengaduan -->
       <div id="daftar-laporan" class="lg:col-span-7 space-y-5">
         <div class="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-zinc-100">
@@ -268,7 +262,7 @@
                 <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
                 <span id="admin-mode-tag" class="hidden px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">Mode Admin Aktif</span>
               </div>
-              <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
+              <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Riwayat Pengaduan Masuk</h3>
             </div>
             <button onclick="muatLaporan()" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
               ↻ Muat Ulang
@@ -287,7 +281,7 @@
           <!-- List Container -->
           <div id="list-pengaduan" class="space-y-4 mt-1">
             <div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">
-              Memuat data pengaduan...
+              Memuat riwayat pengaduan...
             </div>
           </div>
         </div>
@@ -417,7 +411,7 @@
 
     async function cekHealth() {
       try {
-        const res = await fetch('/api/health');
+        const res = await fetch('/api/health?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
           document.getElementById('status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
           document.getElementById('status-text').textContent = 'Sistem Online';
@@ -487,14 +481,15 @@
 
     async function muatLaporan() {
       try {
-        const res = await fetch('/api/pengaduan');
+        const res = await fetch('/api/pengaduan?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         semuaData = Array.isArray(json) ? json : (json.data || []);
         updateStatistik();
         renderList();
       } catch (err) {
         document.getElementById('list-pengaduan').innerHTML =
-          '<div class="rounded-2xl border border-dashed border-rose-200 p-8 text-center text-xs text-rose-500">Gagal memuat data dari server API.</div>';
+          `<div class="rounded-2xl border border-dashed border-rose-200 p-8 text-center text-xs text-rose-500">Gagal memuat data dari server API (${err.message}).</div>`;
       }
     }
 
@@ -506,6 +501,8 @@
       document.getElementById('stat-total').textContent = total;
       document.getElementById('stat-pending').textContent = pending;
       document.getElementById('stat-selesai').textContent = selesai;
+      document.getElementById('nav-count').textContent = total;
+      document.getElementById('mobile-count').textContent = total;
 
       if (total === 0) {
         document.getElementById('stat-top').textContent = '-';
@@ -598,6 +595,7 @@
         e.target.reset();
         hapusFoto();
         await muatLaporan();
+        document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
         alert('Gagal mengirim laporan. Pastikan koneksi API berjalan.');
       } finally {
