@@ -246,7 +246,7 @@
               <input id="foto-input" type="file" accept="image/*" class="hidden" />
             </label>
             <div id="preview-wrap" class="hidden mt-3 relative">
-              <img id="preview-img" class="w-full h-40 object-cover rounded-2xl editorial-border" />
+              <img id="preview-img" class="w-full h-auto max-h-80 object-contain bg-zinc-100 rounded-2xl editorial-border" />
               <button type="button" onclick="hapusFoto()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-zinc-900/80 text-white text-[11px] hover:bg-zinc-950">Hapus</button>
             </div>
           </div>
@@ -567,7 +567,7 @@
               </div>
               ${badgeStatus(item.status)}
             </div>
-            ${item.foto ? `<img src="${item.foto}" alt="Bukti lapangan" class="mt-3.5 w-full h-44 object-cover rounded-xl editorial-border" />` : ''}
+            ${item.foto ? `<img src="${item.foto}" alt="Bukti lapangan" class="mt-3.5 w-full h-auto max-h-[600px] object-contain bg-zinc-100 rounded-xl editorial-border" />` : ''}
             ${kontrolAdmin}
           </article>
         `;
