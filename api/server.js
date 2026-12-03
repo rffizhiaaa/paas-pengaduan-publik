@@ -4,7 +4,8 @@ const cors = require('cors');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
+app.use(express.static('public'));
 
 const MONGO_URL = process.env.MONGO_URL || 'mongodb://admin:Mongo2026Aman!@pengaduan-mongo:27017/pengaduan?authSource=admin';
 
@@ -32,6 +33,28 @@ app.post('/api/pengaduan', async (req, res) => {
   try {
     const baru = await Pengaduan.create(req.body);
     res.status(201).json(baru);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.patch('/api/pengaduan/:id', async (req, res) => {
+  try {
+    const updated = await Pengaduan.findByIdAndUpdate(
+      req.params.id,
+      { status: req.body.status },
+      { new: true }
+    );
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/pengaduan/:id', async (req, res) => {
+  try {
+    await Pengaduan.findByIdAndDelete(req.params.id);
+    res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
