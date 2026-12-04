@@ -66,15 +66,15 @@
   <!-- Navbar Bersih -->
   <header class="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-zinc-900/[0.06]">
     <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2">
-      <a href="#" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
+      <a href="#" onclick="bukaModeSemua(event)" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
         <span>LaporCimahi</span>
         <span class="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700">PaaS K5</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-600">
-        <a href="#statistik" class="hover:text-zinc-950 transition">Statistik</a>
-        <a href="#buat-laporan" class="hover:text-zinc-950 transition">Buat Laporan</a>
-        <a href="#daftar-laporan" class="hover:text-zinc-950 transition">Riwayat Pengaduan</a>
+        <a href="#statistik" onclick="bukaModeSemua()" class="hover:text-zinc-950 transition">Statistik</a>
+        <a href="#buat-laporan" onclick="bukaModeForm(event)" class="hover:text-zinc-950 transition">Buat Laporan</a>
+        <a href="#daftar-laporan" onclick="bukaModeDaftar(event)" id="nav-daftar-link" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -88,8 +88,8 @@
           🔒 Admin
         </button>
 
-        <a href="#daftar-laporan" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
-          <span>Riwayat</span>
+        <a href="#daftar-laporan" onclick="bukaModeDaftar(event)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
+          <span>Daftar</span>
           <span id="nav-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
         </a>
       </div>
@@ -99,7 +99,7 @@
   <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-10 sm:space-y-16">
 
     <!-- Hero Section -->
-    <section class="relative">
+    <section id="hero-section" class="relative">
       <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[320px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-10 pb-20 sm:py-16 shadow-sm">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/95 text-[11px] sm:text-xs font-medium mb-4 border border-white/20">
           Koridor Jl. Mahar Martanegara • Kota Cimahi
@@ -124,6 +124,7 @@
                 <option value="Sampah">Sampah Menumpuk</option>
                 <option value="Lampu Jalan">Lampu Jalan Mati</option>
                 <option value="Drainase">Drainase Tersumbat</option>
+                <option value="Lainnya">Kategori Lainnya</option>
               </select>
             </div>
             <div class="py-2.5 md:py-1 md:px-4">
@@ -146,12 +147,12 @@
 
       <!-- Tombol Navigasi Cepat Khusus Mobile -->
       <div class="lg:hidden grid grid-cols-2 gap-2.5 mt-6 px-2">
-        <a href="#buat-laporan" class="py-3 px-4 rounded-2xl bg-zinc-900 text-white text-xs font-medium text-center shadow-sm">
+        <button onclick="bukaModeForm()" class="py-3 px-4 rounded-2xl bg-zinc-900 text-white text-xs font-medium text-center shadow-sm cursor-pointer">
           + Buat Laporan
-        </a>
-        <a href="#daftar-laporan" class="py-3 px-4 rounded-2xl bg-white editorial-border text-zinc-900 text-xs font-medium text-center shadow-sm">
-          📋 Riwayat (<span id="mobile-count">0</span>)
-        </a>
+        </button>
+        <button onclick="bukaModeDaftar()" class="py-3 px-4 rounded-2xl bg-white editorial-border text-zinc-900 text-xs font-medium text-center shadow-sm cursor-pointer">
+          📋 Daftar Pengaduan (<span id="mobile-count">0</span>)
+        </button>
       </div>
     </section>
 
@@ -192,7 +193,7 @@
     </section>
 
     <!-- Main Workspace -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+    <section id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
 
       <!-- Form Buat Laporan -->
       <div id="buat-laporan" class="lg:col-span-5 bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
@@ -211,13 +212,18 @@
 
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">Kategori Kerusakan</label>
-            <select id="kategori" required
+            <select id="kategori" required onchange="cekKategoriLainnya()"
               class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition">
               <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
               <option value="Sampah">Sampah Menumpuk</option>
               <option value="Lampu Jalan">Lampu Jalan Mati</option>
               <option value="Drainase">Drainase Tersumbat</option>
+              <option value="Lainnya">Lainnya (Ketik Sendiri)</option>
             </select>
+            <div id="wrap-kategori-lainnya" class="hidden mt-2.5">
+              <input type="text" id="kategori-lainnya" placeholder="Ketik jenis kategori kerusakan (misal: Trotoar Rusak)..."
+                class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-900/30 text-sm focus:outline-none focus:border-zinc-900 transition" />
+            </div>
           </div>
 
           <div>
@@ -262,11 +268,16 @@
                 <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
                 <span id="admin-mode-tag" class="hidden px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">Mode Admin Aktif</span>
               </div>
-              <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Riwayat Pengaduan Masuk</h3>
+              <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
             </div>
-            <button onclick="muatLaporan()" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
-              ↻ Muat Ulang
-            </button>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button id="btn-kembali-form" onclick="bukaModeSemua()" class="hidden px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer">
+                + Buat Laporan
+              </button>
+              <button onclick="muatLaporan()" class="px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
+                ↻ Muat Ulang
+              </button>
+            </div>
           </div>
 
           <!-- Filter Pills -->
@@ -276,6 +287,7 @@
             <button data-kat="Sampah" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Sampah</button>
             <button data-kat="Lampu Jalan" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lampu Jalan</button>
             <button data-kat="Drainase" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Drainase</button>
+            <button data-kat="Lainnya" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lainnya</button>
           </div>
 
           <!-- List Container -->
@@ -300,6 +312,53 @@
     let kataKunci = '';
     let fotoBase64 = '';
     let adminPass = sessionStorage.getItem('adminPass') || '';
+    const kategoriStandar = ['jalan rusak', 'sampah', 'lampu jalan', 'drainase'];
+
+    // Navigasi Direct ke Daftar Pengaduan / Form
+    function bukaModeDaftar(e) {
+      if (e) e.preventDefault();
+      history.replaceState(null, '', '#daftar-laporan');
+      document.getElementById('buat-laporan').classList.add('hidden');
+      const daftar = document.getElementById('daftar-laporan');
+      daftar.classList.remove('lg:col-span-7');
+      daftar.classList.add('lg:col-span-12');
+      document.getElementById('btn-kembali-form').classList.remove('hidden');
+      document.getElementById('nav-daftar-link').classList.add('text-zinc-950', 'font-semibold');
+      daftar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaModeForm(e) {
+      if (e) e.preventDefault();
+      history.replaceState(null, '', '#buat-laporan');
+      bukaModeSemua();
+      document.getElementById('buat-laporan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaModeSemua(e) {
+      if (e) e.preventDefault();
+      if (e) history.replaceState(null, '', window.location.pathname);
+      document.getElementById('buat-laporan').classList.remove('hidden');
+      const daftar = document.getElementById('daftar-laporan');
+      daftar.classList.remove('lg:col-span-12');
+      daftar.classList.add('lg:col-span-7');
+      document.getElementById('btn-kembali-form').classList.add('hidden');
+      document.getElementById('nav-daftar-link').classList.remove('text-zinc-950', 'font-semibold');
+    }
+
+    function cekKategoriLainnya() {
+      const val = document.getElementById('kategori').value;
+      const wrap = document.getElementById('wrap-kategori-lainnya');
+      const input = document.getElementById('kategori-lainnya');
+      if (val === 'Lainnya') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+        input.focus();
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+        input.value = '';
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       let progress = 0;
@@ -321,9 +380,23 @@
         barEl.style.width = progress + '%';
       }, 70);
 
+      // Cek apakah URL langsung menuju #daftar-laporan atau ?view=daftar
+      const params = new URLSearchParams(window.location.search);
+      if (window.location.hash === '#daftar-laporan' || params.get('view') === 'daftar') {
+        bukaModeDaftar();
+      }
+
       updateAdminUI();
       cekHealth();
       muatLaporan();
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#daftar-laporan') {
+        bukaModeDaftar();
+      } else if (window.location.hash === '#buat-laporan') {
+        bukaModeForm();
+      }
     });
 
     function updateAdminUI() {
@@ -476,7 +549,7 @@
       kataKunci = document.getElementById('quick-search').value.trim().toLowerCase();
       updatePillUI();
       renderList();
-      document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });
+      bukaModeDaftar();
     }
 
     async function muatLaporan() {
@@ -524,7 +597,15 @@
     function renderList() {
       const container = document.getElementById('list-pengaduan');
       const filtered = semuaData.filter(item => {
-        const cocokKat = filterAktif === 'Semua' || (item.kategori || '').toLowerCase().includes(filterAktif.toLowerCase());
+        const kat = (item.kategori || '').toLowerCase();
+        let cocokKat = false;
+        if (filterAktif === 'Semua') {
+          cocokKat = true;
+        } else if (filterAktif === 'Lainnya') {
+          cocokKat = !kategoriStandar.some(k => kat.includes(k));
+        } else {
+          cocokKat = kat.includes(filterAktif.toLowerCase());
+        }
         const teks = `${item.nama} ${item.lokasi} ${item.deskripsi} ${item.kategori}`.toLowerCase();
         const cocokCari = !kataKunci || teks.includes(kataKunci);
         return cocokKat && cocokCari;
@@ -577,9 +658,13 @@
       btn.disabled = true;
       btn.innerHTML = '<span>Mengirim...</span>';
 
+      const katPilihan = document.getElementById('kategori').value;
+      const katCustom = document.getElementById('kategori-lainnya').value.trim();
+      const kategoriFinal = katPilihan === 'Lainnya' ? (katCustom || 'Lainnya') : katPilihan;
+
       const payload = {
         nama: document.getElementById('nama').value.trim(),
-        kategori: document.getElementById('kategori').value,
+        kategori: kategoriFinal,
         lokasi: document.getElementById('lokasi').value.trim(),
         deskripsi: document.getElementById('deskripsi').value.trim(),
         foto: fotoBase64
@@ -593,9 +678,10 @@
         });
         if (!res.ok) throw new Error('Gagal menyimpan');
         e.target.reset();
+        cekKategoriLainnya();
         hapusFoto();
         await muatLaporan();
-        document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });
+        bukaModeDaftar();
       } catch (err) {
         alert('Gagal mengirim laporan. Pastikan koneksi API berjalan.');
       } finally {
