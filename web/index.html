@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LaporCimahi — Pengaduan Fasilitas Publik</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    [v-cloak] { display: none; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #F8F7F4;
@@ -28,667 +30,615 @@
   </style>
 </head>
 <body class="antialiased selection:bg-zinc-900 selection:text-white">
+  <div id="app" v-cloak>
 
-  <!-- Preloader Minimalis -->
-  <div id="preloader" class="fixed inset-0 z-50 bg-[#F8F7F4] flex flex-col justify-between p-8 md:p-14 transition-opacity duration-500">
-    <div class="text-sm font-semibold tracking-tight text-zinc-900 text-center">LaporCimahi.</div>
-    <div class="my-auto">
-      <div class="text-6xl md:text-8xl font-normal tracking-tighter text-zinc-900 text-center mb-8">
-        <span id="loader-num">0</span><span class="text-2xl md:text-4xl align-top ml-1 text-zinc-500">%</span>
+    <!-- Preloader Minimalis -->
+    <div v-if="showPreloader" :style="{ opacity: preloaderOpacity }" class="fixed inset-0 z-50 bg-[#F8F7F4] flex flex-col justify-between p-8 md:p-14 transition-opacity duration-500">
+      <div class="text-sm font-semibold tracking-tight text-zinc-900 text-center">LaporCimahi.</div>
+      <div class="my-auto">
+        <div class="text-6xl md:text-8xl font-normal tracking-tighter text-zinc-900 text-center mb-8">
+          <span>{{ loaderProgress }}</span><span class="text-2xl md:text-4xl align-top ml-1 text-zinc-500">%</span>
+        </div>
+        <div class="w-full h-[1px] bg-zinc-200 overflow-hidden">
+          <div :style="{ width: loaderProgress + '%' }" class="h-full bg-zinc-900 transition-all duration-150"></div>
+        </div>
       </div>
-      <div class="w-full h-[1px] bg-zinc-200 overflow-hidden">
-        <div id="loader-bar" class="h-full bg-zinc-900 w-0 transition-all duration-150"></div>
+      <div class="text-xs text-zinc-400 text-center">Jl. Mahar Martanegara • Sistem Aspirasi Infrastruktur</div>
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div v-if="showAdminModal" class="fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-[28px] p-6 md:p-8 max-w-sm w-full editorial-border shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Otorisasi Petugas</span>
+          <button @click="tutupModalAdmin" class="text-zinc-400 hover:text-zinc-900 text-sm cursor-pointer">✕</button>
+        </div>
+        <h3 class="text-xl font-semibold text-zinc-950">Login Mode Admin</h3>
+        <p class="text-xs text-zinc-500 mt-1 mb-5">Masukkan kata sandi petugas untuk mengelola status dan menghapus laporan.</p>
+        <form @submit.prevent="loginAdmin" class="space-y-4">
+          <input ref="adminPassInputEl" v-model="adminPassInput" type="password" required placeholder="Kata sandi admin..."
+            class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900" />
+          <p v-if="loginError" class="text-xs text-rose-600">Password salah, silakan coba lagi.</p>
+          <button type="submit" class="w-full py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer">
+            Masuk sebagai Admin
+          </button>
+        </form>
       </div>
     </div>
-    <div class="text-xs text-zinc-400 text-center">Jl. Mahar Martanegara • Sistem Aspirasi Infrastruktur</div>
-  </div>
 
-  <!-- Modal Login Admin -->
-  <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-[28px] p-6 md:p-8 max-w-sm w-full editorial-border shadow-xl">
-      <div class="flex items-center justify-between mb-4">
-        <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Otorisasi Petugas</span>
-        <button onclick="tutupModalAdmin()" class="text-zinc-400 hover:text-zinc-900 text-sm cursor-pointer">✕</button>
+    <!-- Navbar Bersih -->
+    <header class="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-zinc-900/[0.06]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2">
+        <a href="#" @click.prevent="bukaModeSemua(true)" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
+          <span>LaporCimahi</span>
+          <span class="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700">PaaS K5</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-600">
+          <a href="#statistik" @click="bukaModeSemua(false)" class="hover:text-zinc-950 transition">Statistik</a>
+          <a href="#buat-laporan" @click.prevent="bukaModeForm" class="hover:text-zinc-950 transition">Buat Laporan</a>
+          <a href="#daftar-laporan" @click.prevent="bukaModeDaftar"
+            :class="modeDaftar ? 'text-zinc-950 font-semibold' : 'hover:text-zinc-950 transition'">Daftar Pengaduan</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-700">
+            <span class="w-2 h-2 rounded-full"
+              :class="statusOnline === null ? 'bg-amber-400 animate-pulse' : (statusOnline ? 'bg-emerald-500' : 'bg-rose-500')"></span>
+            <span>{{ statusOnline === null ? 'Memeriksa...' : (statusOnline ? 'Sistem Online' : 'Offline') }}</span>
+          </div>
+
+          <button @click="klikTombolAdmin"
+            :class="adminPass
+              ? 'px-3 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer shrink-0'
+              : 'px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer shrink-0'">
+            {{ adminPass ? '🔓 Keluar' : '🔒 Admin' }}
+          </button>
+
+          <a href="#daftar-laporan" @click.prevent="bukaModeDaftar" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
+            <span>Daftar</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">{{ statTotal }}</span>
+          </a>
+        </div>
       </div>
-      <h3 class="text-xl font-semibold text-zinc-950">Login Mode Admin</h3>
-      <p class="text-xs text-zinc-500 mt-1 mb-5">Masukkan kata sandi petugas untuk mengelola status dan menghapus laporan.</p>
-      <form id="form-login-admin" class="space-y-4">
-        <input type="password" id="input-admin-pass" required placeholder="Kata sandi admin..."
-          class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900" />
-        <p id="login-error" class="hidden text-xs text-rose-600">Password salah, silakan coba lagi.</p>
-        <button type="submit" class="w-full py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer">
-          Masuk sebagai Admin
-        </button>
-      </form>
-    </div>
-  </div>
+    </header>
 
-  <!-- Navbar Bersih -->
-  <header class="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-zinc-900/[0.06]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2">
-      <a href="#" onclick="bukaModeSemua(event)" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
-        <span>LaporCimahi</span>
-        <span class="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700">PaaS K5</span>
-      </a>
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-10 sm:space-y-16">
 
-      <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-600">
-        <a href="#statistik" onclick="bukaModeSemua()" class="hover:text-zinc-950 transition">Statistik</a>
-        <a href="#buat-laporan" onclick="bukaModeForm(event)" class="hover:text-zinc-950 transition">Buat Laporan</a>
-        <a href="#daftar-laporan" onclick="bukaModeDaftar(event)" id="nav-daftar-link" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <div id="status-badge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-700">
-          <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="status-text">Memeriksa...</span>
+      <!-- Hero Section -->
+      <section id="hero-section" class="relative">
+        <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[320px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-10 pb-20 sm:py-16 shadow-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/95 text-[11px] sm:text-xs font-medium mb-4 border border-white/20">
+            Koridor Jl. Mahar Martanegara • Kota Cimahi
+          </span>
+          <h1 class="text-2xl sm:text-5xl md:text-[54px] font-medium tracking-tight text-white leading-[1.15] max-w-2xl">
+            Laporkan kerusakan.<br/>Wujudkan kota nyaman.
+          </h1>
+          <p class="mt-3 sm:mt-4 text-xs sm:text-base text-white/85 max-w-lg font-normal leading-relaxed">
+            Pantau dan sampaikan kondisi fasilitas umum secara real-time beserta bukti foto lapangan.
+          </p>
         </div>
 
-        <button id="btn-admin-nav" onclick="klikTombolAdmin()"
-          class="px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer shrink-0">
-          🔒 Admin
-        </button>
+        <!-- Floating Filter Bar -->
+        <div class="max-w-3xl mx-auto -mt-12 sm:-mt-8 relative z-10 px-2 sm:px-4">
+          <div class="bg-white rounded-3xl md:rounded-full p-4 md:p-2.5 md:pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-2">
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80">
+              <div class="pb-2.5 md:py-1 md:pr-4">
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Kategori</label>
+                <select v-model="quickKategori" class="w-full text-xs font-medium text-zinc-800 bg-transparent focus:outline-none cursor-pointer">
+                  <option value="Semua">Semua Infrastruktur</option>
+                  <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
+                  <option value="Sampah">Sampah Menumpuk</option>
+                  <option value="Lampu Jalan">Lampu Jalan Mati</option>
+                  <option value="Drainase">Drainase Tersumbat</option>
+                  <option value="Lainnya">Kategori Lainnya</option>
+                </select>
+              </div>
+              <div class="py-2.5 md:py-1 md:px-4">
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Wilayah</label>
+                <div class="text-xs font-medium text-zinc-800 truncate">Jl. Mahar Martanegara</div>
+              </div>
+              <div class="pt-2.5 md:py-1 md:pl-4">
+                <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Cari Laporan</label>
+                <input v-model="quickSearch" @keyup.enter="terapkanFilterCepat" type="text" placeholder="Ketik patokan lokasi..." class="w-full text-xs font-medium text-zinc-800 placeholder-zinc-400 bg-transparent focus:outline-none" />
+              </div>
+            </div>
+            <button @click="terapkanFilterCepat" class="w-full md:w-11 h-11 rounded-2xl md:rounded-full bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition shrink-0 cursor-pointer text-xs font-medium" title="Cari & Filter">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+              <span class="md:hidden">Cari Pengaduan</span>
+            </button>
+          </div>
+        </div>
 
-        <a href="#daftar-laporan" onclick="bukaModeDaftar(event)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
-          <span>Daftar</span>
-          <span id="nav-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
-        </a>
-      </div>
-    </div>
-  </header>
+        <!-- Tombol Navigasi Cepat Khusus Mobile -->
+        <div class="lg:hidden grid grid-cols-2 gap-2.5 mt-6 px-2">
+          <button @click="bukaModeForm" class="py-3 px-4 rounded-2xl bg-zinc-900 text-white text-xs font-medium text-center shadow-sm cursor-pointer">
+            + Buat Laporan
+          </button>
+          <button @click="bukaModeDaftar" class="py-3 px-4 rounded-2xl bg-white editorial-border text-zinc-900 text-xs font-medium text-center shadow-sm cursor-pointer">
+            📋 Daftar Pengaduan (<span>{{ statTotal }}</span>)
+          </button>
+        </div>
+      </section>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-10 sm:space-y-16">
+      <!-- Statistik -->
+      <section id="statistik" class="space-y-6 sm:space-y-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
+            <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Total Laporan</span>
+            <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
+              <span class="text-4xl sm:text-5xl font-normal tracking-tighter text-zinc-950">{{ statTotal }}</span>
+              <span class="text-[11px] sm:text-xs text-zinc-400">berkas</span>
+            </div>
+          </div>
 
-    <!-- Hero Section -->
-    <section id="hero-section" class="relative">
-      <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[320px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-10 pb-20 sm:py-16 shadow-sm">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/95 text-[11px] sm:text-xs font-medium mb-4 border border-white/20">
-          Koridor Jl. Mahar Martanegara • Kota Cimahi
-        </span>
-        <h1 class="text-2xl sm:text-5xl md:text-[54px] font-medium tracking-tight text-white leading-[1.15] max-w-2xl">
-          Laporkan kerusakan.<br/>Wujudkan kota nyaman.
-        </h1>
-        <p class="mt-3 sm:mt-4 text-xs sm:text-base text-white/85 max-w-lg font-normal leading-relaxed">
-          Pantau dan sampaikan kondisi fasilitas umum secara real-time beserta bukti foto lapangan.
-        </p>
-      </div>
+          <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
+            <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Menunggu / Proses</span>
+            <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
+              <span class="text-4xl sm:text-5xl font-normal tracking-tighter text-amber-600">{{ statPending }}</span>
+              <span class="text-[11px] sm:text-xs text-zinc-400">aktif</span>
+            </div>
+          </div>
 
-      <!-- Floating Filter Bar -->
-      <div class="max-w-3xl mx-auto -mt-12 sm:-mt-8 relative z-10 px-2 sm:px-4">
-        <div class="bg-white rounded-3xl md:rounded-full p-4 md:p-2.5 md:pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-2">
-          <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80">
-            <div class="pb-2.5 md:py-1 md:pr-4">
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Kategori</label>
-              <select id="quick-kategori" class="w-full text-xs font-medium text-zinc-800 bg-transparent focus:outline-none cursor-pointer">
-                <option value="Semua">Semua Infrastruktur</option>
+          <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
+            <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Selesai Ditangani</span>
+            <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
+              <span class="text-4xl sm:text-5xl font-normal tracking-tighter text-emerald-600">{{ statSelesai }}</span>
+              <span class="text-[11px] sm:text-xs text-zinc-400">tuntas</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
+            <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Kategori Terbanyak</span>
+            <div class="mt-3 sm:mt-4">
+              <span class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900 break-words">{{ statTop }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Workspace -->
+      <section id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+        <!-- Form Buat Laporan -->
+        <div v-show="!modeDaftar" id="buat-laporan" ref="formSection" class="lg:col-span-5 bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
+          <div class="mb-5 sm:mb-6">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Formulir Warga</span>
+            <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-1">Buat Laporan Baru</h3>
+            <p class="text-xs text-zinc-500 mt-1">Lengkapi detail lokasi sekitar Jl. Mahar Martanegara dan lampirkan foto bukti.</p>
+          </div>
+
+          <form @submit.prevent="kirimLaporan" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Nama Pelapor</label>
+              <input v-model.trim="form.nama" type="text" required placeholder="Contoh: Rafli Zhia"
+                class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Kategori Kerusakan</label>
+              <select v-model="form.kategori" @change="onKategoriChange" required
+                class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition">
                 <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
                 <option value="Sampah">Sampah Menumpuk</option>
                 <option value="Lampu Jalan">Lampu Jalan Mati</option>
                 <option value="Drainase">Drainase Tersumbat</option>
-                <option value="Lainnya">Kategori Lainnya</option>
+                <option value="Lainnya">Lainnya (Ketik Sendiri)</option>
               </select>
-            </div>
-            <div class="py-2.5 md:py-1 md:px-4">
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Wilayah</label>
-              <div class="text-xs font-medium text-zinc-800 truncate">Jl. Mahar Martanegara</div>
-            </div>
-            <div class="pt-2.5 md:py-1 md:pl-4">
-              <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Cari Laporan</label>
-              <input id="quick-search" type="text" placeholder="Ketik patokan lokasi..." class="w-full text-xs font-medium text-zinc-800 placeholder-zinc-400 bg-transparent focus:outline-none" />
-            </div>
-          </div>
-          <button onclick="terapkanFilterCepat()" class="w-full md:w-11 h-11 rounded-2xl md:rounded-full bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition shrink-0 cursor-pointer text-xs font-medium" title="Cari & Filter">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-            </svg>
-            <span class="md:hidden">Cari Pengaduan</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tombol Navigasi Cepat Khusus Mobile -->
-      <div class="lg:hidden grid grid-cols-2 gap-2.5 mt-6 px-2">
-        <button onclick="bukaModeForm()" class="py-3 px-4 rounded-2xl bg-zinc-900 text-white text-xs font-medium text-center shadow-sm cursor-pointer">
-          + Buat Laporan
-        </button>
-        <button onclick="bukaModeDaftar()" class="py-3 px-4 rounded-2xl bg-white editorial-border text-zinc-900 text-xs font-medium text-center shadow-sm cursor-pointer">
-          📋 Daftar Pengaduan (<span id="mobile-count">0</span>)
-        </button>
-      </div>
-    </section>
-
-    <!-- Statistik -->
-    <section id="statistik" class="space-y-6 sm:space-y-8">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
-          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Total Laporan</span>
-          <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
-            <span id="stat-total" class="text-4xl sm:text-5xl font-normal tracking-tighter text-zinc-950">0</span>
-            <span class="text-[11px] sm:text-xs text-zinc-400">berkas</span>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
-          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Menunggu / Proses</span>
-          <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
-            <span id="stat-pending" class="text-4xl sm:text-5xl font-normal tracking-tighter text-amber-600">0</span>
-            <span class="text-[11px] sm:text-xs text-zinc-400">aktif</span>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
-          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Selesai Ditangani</span>
-          <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
-            <span id="stat-selesai" class="text-4xl sm:text-5xl font-normal tracking-tighter text-emerald-600">0</span>
-            <span class="text-[11px] sm:text-xs text-zinc-400">tuntas</span>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
-          <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Kategori Terbanyak</span>
-          <div class="mt-3 sm:mt-4">
-            <span id="stat-top" class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900 break-words">-</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Workspace -->
-    <section id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-
-      <!-- Form Buat Laporan -->
-      <div id="buat-laporan" class="lg:col-span-5 bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
-        <div class="mb-5 sm:mb-6">
-          <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Formulir Warga</span>
-          <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-1">Buat Laporan Baru</h3>
-          <p class="text-xs text-zinc-500 mt-1">Lengkapi detail lokasi sekitar Jl. Mahar Martanegara dan lampirkan foto bukti.</p>
-        </div>
-
-        <form id="form-pengaduan" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1.5">Nama Pelapor</label>
-            <input type="text" id="nama" required placeholder="Contoh: Rafli Zhia"
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1.5">Kategori Kerusakan</label>
-            <select id="kategori" required onchange="cekKategoriLainnya()"
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition">
-              <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
-              <option value="Sampah">Sampah Menumpuk</option>
-              <option value="Lampu Jalan">Lampu Jalan Mati</option>
-              <option value="Drainase">Drainase Tersumbat</option>
-              <option value="Lainnya">Lainnya (Ketik Sendiri)</option>
-            </select>
-            <div id="wrap-kategori-lainnya" class="hidden mt-2.5">
-              <input type="text" id="kategori-lainnya" placeholder="Ketik jenis kategori kerusakan (misal: Trotoar Rusak)..."
-                class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-900/30 text-sm focus:outline-none focus:border-zinc-900 transition" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1.5">Lokasi / Patokan</label>
-            <input type="text" id="lokasi" required placeholder="Contoh: Depan SMKN 1 Cimahi"
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1.5">Deskripsi Kerusakan</label>
-            <textarea id="deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan & tingkat urgensi..."
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition"></textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1.5">Foto Bukti Lapangan</label>
-            <label for="foto-input" class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border border-dashed border-zinc-300 bg-[#F8F7F4] hover:bg-zinc-100/80 cursor-pointer transition text-center">
-              <span class="text-xs font-medium text-zinc-700">Pilih Foto dari Galeri</span>
-              <span class="text-[11px] text-zinc-400 mt-0.5">Otomatis dikompres agar ringan</span>
-              <input id="foto-input" type="file" accept="image/*" class="hidden" />
-            </label>
-            <div id="preview-wrap" class="hidden mt-3 relative">
-              <img id="preview-img" class="w-full h-auto max-h-80 object-contain bg-zinc-100 rounded-2xl editorial-border" />
-              <button type="button" onclick="hapusFoto()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-zinc-900/80 text-white text-[11px] hover:bg-zinc-950">Hapus</button>
-            </div>
-          </div>
-
-          <button type="submit" id="btn-submit"
-            class="w-full py-3.5 px-6 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium transition flex items-center justify-center gap-2 cursor-pointer mt-2">
-            <span>Kirim Pengaduan</span>
-            <span>→</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- Riwayat / Daftar Pengaduan -->
-      <div id="daftar-laporan" class="lg:col-span-7 space-y-5">
-        <div class="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-zinc-100">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
-                <span id="admin-mode-tag" class="hidden px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">Mode Admin Aktif</span>
+              <div v-if="form.kategori === 'Lainnya'" class="mt-2.5">
+                <input ref="kategoriLainnyaEl" v-model.trim="form.kategoriLainnya" type="text" required
+                  placeholder="Ketik jenis kategori kerusakan (misal: Trotoar Rusak)..."
+                  class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-900/30 text-sm focus:outline-none focus:border-zinc-900 transition" />
               </div>
-              <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
             </div>
-            <div class="flex items-center gap-2 self-start sm:self-auto">
-              <button id="btn-kembali-form" onclick="bukaModeSemua()" class="hidden px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer">
-                + Buat Laporan
-              </button>
-              <button onclick="muatLaporan()" class="px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
-                ↻ Muat Ulang
+
+            <div>
+              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Lokasi / Patokan</label>
+              <input v-model.trim="form.lokasi" type="text" required placeholder="Contoh: Depan SMKN 1 Cimahi"
+                class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Deskripsi Kerusakan</label>
+              <textarea v-model.trim="form.deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan & tingkat urgensi..."
+                class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Foto Bukti Lapangan</label>
+              <label for="foto-input" class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border border-dashed border-zinc-300 bg-[#F8F7F4] hover:bg-zinc-100/80 cursor-pointer transition text-center">
+                <span class="text-xs font-medium text-zinc-700">Pilih Foto dari Galeri</span>
+                <span class="text-[11px] text-zinc-400 mt-0.5">Otomatis dikompres agar ringan</span>
+                <input ref="fotoInputEl" id="foto-input" type="file" accept="image/*" @change="handleFotoChange" class="hidden" />
+              </label>
+              <div v-if="form.fotoBase64" class="mt-3 relative">
+                <img :src="form.fotoBase64" class="w-full h-auto max-h-80 object-contain bg-zinc-100 rounded-2xl editorial-border" />
+                <button type="button" @click="hapusFoto" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-zinc-900/80 text-white text-[11px] hover:bg-zinc-950">Hapus</button>
+              </div>
+            </div>
+
+            <button type="submit" :disabled="isSubmitting"
+              class="w-full py-3.5 px-6 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium transition flex items-center justify-center gap-2 cursor-pointer mt-2">
+              <span v-if="isSubmitting">Mengirim...</span>
+              <template v-else>
+                <span>Kirim Pengaduan</span>
+                <span>→</span>
+              </template>
+            </button>
+          </form>
+        </div>
+
+        <!-- Riwayat / Daftar Pengaduan -->
+        <div id="daftar-laporan" ref="daftarSection" :class="modeDaftar ? 'lg:col-span-12' : 'lg:col-span-7'" class="space-y-5">
+          <div class="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-zinc-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Live Feed</span>
+                  <span v-if="adminPass" class="px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">Mode Admin Aktif</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
+              </div>
+              <div class="flex items-center gap-2 self-start sm:self-auto">
+                <button v-if="modeDaftar" @click="bukaModeSemua(true)" class="px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer">
+                  + Buat Laporan
+                </button>
+                <button @click="muatLaporan" class="px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
+                  ↻ Muat Ulang
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap gap-2 py-4">
+              <button v-for="kat in pillKategori" :key="kat" @click="filterAktif = kat"
+                :class="filterAktif === kat
+                  ? 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer'
+                  : 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer'">
+                {{ kat }}
               </button>
             </div>
-          </div>
 
-          <!-- Filter Pills -->
-          <div id="filter-pills" class="flex flex-wrap gap-2 py-4">
-            <button data-kat="Semua" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer">Semua</button>
-            <button data-kat="Jalan Rusak" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Jalan Rusak</button>
-            <button data-kat="Sampah" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Sampah</button>
-            <button data-kat="Lampu Jalan" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lampu Jalan</button>
-            <button data-kat="Drainase" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Drainase</button>
-            <button data-kat="Lainnya" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lainnya</button>
-          </div>
+            <!-- List Container -->
+            <div class="space-y-4 mt-1">
+              <div v-if="isLoading" class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">
+                Memuat riwayat pengaduan...
+              </div>
+              <div v-else-if="loadError" class="rounded-2xl border border-dashed border-rose-200 p-8 text-center text-xs text-rose-500">
+                Gagal memuat data dari server API ({{ loadError }}).
+              </div>
+              <div v-else-if="filteredData.length === 0" class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">
+                Belum ada laporan pada kategori ini.
+              </div>
+              <article v-else v-for="item in filteredData" :key="item._id"
+                class="rounded-2xl bg-[#F8F7F4] p-4 sm:p-5 editorial-border transition hover:border-zinc-300">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2.5 py-0.5 rounded-full bg-white editorial-border text-[11px] font-semibold text-zinc-800">{{ item.kategori || 'Umum' }}</span>
+                      <span class="text-[11px] text-zinc-400">{{ formatTanggal(item.createdAt) }} • oleh {{ item.nama || 'Warga' }}</span>
+                    </div>
+                    <h4 class="text-sm font-semibold text-zinc-900 mt-2">{{ item.lokasi || '-' }}</h4>
+                    <p class="text-xs text-zinc-600 mt-1 leading-relaxed">{{ item.deskripsi || '' }}</p>
+                  </div>
+                  <span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium" :class="badgeClass(item.status)">
+                    {{ badgeLabel(item.status) }}
+                  </span>
+                </div>
 
-          <!-- List Container -->
-          <div id="list-pengaduan" class="space-y-4 mt-1">
-            <div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">
-              Memuat riwayat pengaduan...
+                <img v-if="item.foto" :src="item.foto" alt="Bukti lapangan"
+                  class="mt-3.5 w-full h-auto max-h-[600px] object-contain bg-zinc-100 rounded-xl editorial-border" />
+
+                <div v-if="adminPass" class="mt-4 pt-3 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-zinc-400 mr-1">Status:</span>
+                    <button @click="ubahStatus(item._id, 'Menunggu')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-amber-50 text-zinc-700 cursor-pointer">Menunggu</button>
+                    <button @click="ubahStatus(item._id, 'Diproses')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-sky-50 text-sky-700 cursor-pointer">Diproses</button>
+                    <button @click="ubahStatus(item._id, 'Selesai')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-emerald-50 text-emerald-700 cursor-pointer">Selesai</button>
+                  </div>
+                  <button @click="hapusLaporan(item._id)" class="px-3 py-1 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+                    Hapus
+                  </button>
+                </div>
+              </article>
             </div>
           </div>
         </div>
-      </div>
 
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <footer class="border-t border-zinc-900/[0.06] py-8 px-4 text-center text-xs text-zinc-400">
-    LaporCimahi • Layanan Aspirasi Infrastruktur Jl. Mahar Martanegara — PaaS Kelompok 5 (XII SIJA B)
-  </footer>
+    <footer class="border-t border-zinc-900/[0.06] py-8 px-4 text-center text-xs text-zinc-400">
+      LaporCimahi • Layanan Aspirasi Infrastruktur Jl. Mahar Martanegara — PaaS Kelompok 5 (XII SIJA B)
+    </footer>
+  </div>
 
   <script>
-    let semuaData = [];
-    let filterAktif = 'Semua';
-    let kataKunci = '';
-    let fotoBase64 = '';
-    let adminPass = sessionStorage.getItem('adminPass') || '';
-    const kategoriStandar = ['jalan rusak', 'sampah', 'lampu jalan', 'drainase'];
+    const { createApp } = Vue;
 
-    // Navigasi Direct ke Daftar Pengaduan / Form
-    function bukaModeDaftar(e) {
-      if (e) e.preventDefault();
-      history.replaceState(null, '', '#daftar-laporan');
-      document.getElementById('buat-laporan').classList.add('hidden');
-      const daftar = document.getElementById('daftar-laporan');
-      daftar.classList.remove('lg:col-span-7');
-      daftar.classList.add('lg:col-span-12');
-      document.getElementById('btn-kembali-form').classList.remove('hidden');
-      document.getElementById('nav-daftar-link').classList.add('text-zinc-950', 'font-semibold');
-      daftar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function bukaModeForm(e) {
-      if (e) e.preventDefault();
-      history.replaceState(null, '', '#buat-laporan');
-      bukaModeSemua();
-      document.getElementById('buat-laporan').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function bukaModeSemua(e) {
-      if (e) e.preventDefault();
-      if (e) history.replaceState(null, '', window.location.pathname);
-      document.getElementById('buat-laporan').classList.remove('hidden');
-      const daftar = document.getElementById('daftar-laporan');
-      daftar.classList.remove('lg:col-span-12');
-      daftar.classList.add('lg:col-span-7');
-      document.getElementById('btn-kembali-form').classList.add('hidden');
-      document.getElementById('nav-daftar-link').classList.remove('text-zinc-950', 'font-semibold');
-    }
-
-    function cekKategoriLainnya() {
-      const val = document.getElementById('kategori').value;
-      const wrap = document.getElementById('wrap-kategori-lainnya');
-      const input = document.getElementById('kategori-lainnya');
-      if (val === 'Lainnya') {
-        wrap.classList.remove('hidden');
-        input.required = true;
-        input.focus();
-      } else {
-        wrap.classList.add('hidden');
-        input.required = false;
-        input.value = '';
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      let progress = 0;
-      const numEl = document.getElementById('loader-num');
-      const barEl = document.getElementById('loader-bar');
-      const preloader = document.getElementById('preloader');
-
-      const timer = setInterval(() => {
-        progress += Math.floor(Math.random() * 28) + 18;
-        if (progress >= 100) {
-          progress = 100;
-          clearInterval(timer);
-          setTimeout(() => {
-            preloader.style.opacity = '0';
-            setTimeout(() => preloader.style.display = 'none', 450);
-          }, 180);
-        }
-        numEl.textContent = progress;
-        barEl.style.width = progress + '%';
-      }, 70);
-
-      // Cek apakah URL langsung menuju #daftar-laporan atau ?view=daftar
-      const params = new URLSearchParams(window.location.search);
-      if (window.location.hash === '#daftar-laporan' || params.get('view') === 'daftar') {
-        bukaModeDaftar();
-      }
-
-      updateAdminUI();
-      cekHealth();
-      muatLaporan();
-    });
-
-    window.addEventListener('hashchange', () => {
-      if (window.location.hash === '#daftar-laporan') {
-        bukaModeDaftar();
-      } else if (window.location.hash === '#buat-laporan') {
-        bukaModeForm();
-      }
-    });
-
-    function updateAdminUI() {
-      const btn = document.getElementById('btn-admin-nav');
-      const tag = document.getElementById('admin-mode-tag');
-      if (adminPass) {
-        btn.innerHTML = '🔓 Keluar';
-        btn.className = 'px-3 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer shrink-0';
-        tag.classList.remove('hidden');
-      } else {
-        btn.innerHTML = '🔒 Admin';
-        btn.className = 'px-3 py-1.5 rounded-full bg-white editorial-border text-xs font-medium text-zinc-800 hover:bg-zinc-100 transition cursor-pointer shrink-0';
-        tag.classList.add('hidden');
-      }
-    }
-
-    function klikTombolAdmin() {
-      if (adminPass) {
-        adminPass = '';
-        sessionStorage.removeItem('adminPass');
-        updateAdminUI();
-        renderList();
-      } else {
-        document.getElementById('login-error').classList.add('hidden');
-        document.getElementById('input-admin-pass').value = '';
-        document.getElementById('modal-admin').classList.remove('hidden');
-        setTimeout(() => document.getElementById('input-admin-pass').focus(), 100);
-      }
-    }
-
-    function tutupModalAdmin() {
-      document.getElementById('modal-admin').classList.add('hidden');
-    }
-
-    document.getElementById('form-login-admin').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pass = document.getElementById('input-admin-pass').value;
-      try {
-        const res = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: pass })
-        });
-        if (!res.ok) throw new Error();
-        adminPass = pass;
-        sessionStorage.setItem('adminPass', pass);
-        tutupModalAdmin();
-        updateAdminUI();
-        renderList();
-      } catch {
-        document.getElementById('login-error').classList.remove('hidden');
-      }
-    });
-
-    async function ubahStatus(id, statusBaru) {
-      try {
-        const res = await fetch(`/api/pengaduan/${id}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-pass': adminPass
-          },
-          body: JSON.stringify({ status: statusBaru })
-        });
-        if (!res.ok) throw new Error();
-        await muatLaporan();
-      } catch {
-        alert('Gagal mengubah status. Sesi admin mungkin tidak valid.');
-      }
-    }
-
-    async function hapusLaporan(id) {
-      if (!confirm('Yakin ingin menghapus laporan ini secara permanen?')) return;
-      try {
-        const res = await fetch(`/api/pengaduan/${id}`, {
-          method: 'DELETE',
-          headers: { 'x-admin-pass': adminPass }
-        });
-        if (!res.ok) throw new Error();
-        await muatLaporan();
-      } catch {
-        alert('Gagal menghapus laporan.');
-      }
-    }
-
-    async function cekHealth() {
-      try {
-        const res = await fetch('/api/health?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          document.getElementById('status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
-          document.getElementById('status-text').textContent = 'Sistem Online';
-        } else {
-          throw new Error();
-        }
-      } catch {
-        document.getElementById('status-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
-        document.getElementById('status-text').textContent = 'Offline';
-      }
-    }
-
-    document.getElementById('foto-input').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxW = 900;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          fotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
-          document.getElementById('preview-img').src = fotoBase64;
-          document.getElementById('preview-wrap').classList.remove('hidden');
+    createApp({
+      data() {
+        return {
+          showPreloader: true,
+          preloaderOpacity: 1,
+          loaderProgress: 0,
+          semuaData: [],
+          isLoading: true,
+          loadError: '',
+          filterAktif: 'Semua',
+          quickKategori: 'Semua',
+          quickSearch: '',
+          kataKunci: '',
+          pillKategori: ['Semua', 'Jalan Rusak', 'Sampah', 'Lampu Jalan', 'Drainase', 'Lainnya'],
+          kategoriStandar: ['jalan rusak', 'sampah', 'lampu jalan', 'drainase'],
+          modeDaftar: false,
+          statusOnline: null,
+          adminPass: sessionStorage.getItem('adminPass') || '',
+          showAdminModal: false,
+          adminPassInput: '',
+          loginError: false,
+          isSubmitting: false,
+          form: {
+            nama: '',
+            kategori: 'Jalan Rusak',
+            kategoriLainnya: '',
+            lokasi: '',
+            deskripsi: '',
+            fotoBase64: ''
+          }
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function hapusFoto() {
-      fotoBase64 = '';
-      document.getElementById('foto-input').value = '';
-      document.getElementById('preview-wrap').classList.add('hidden');
-    }
-
-    document.querySelectorAll('.pill-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterAktif = btn.dataset.kat;
-        updatePillUI();
-        renderList();
-      });
-    });
-
-    function updatePillUI() {
-      document.querySelectorAll('.pill-btn').forEach(b => {
-        if (b.dataset.kat === filterAktif) {
-          b.className = 'pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer';
-        } else {
-          b.className = 'pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer';
+      },
+      computed: {
+        statTotal() {
+          return this.semuaData.length;
+        },
+        statSelesai() {
+          return this.semuaData.filter(d => (d.status || '').toLowerCase() === 'selesai').length;
+        },
+        statPending() {
+          return this.statTotal - this.statSelesai;
+        },
+        statTop() {
+          if (this.statTotal === 0) return '-';
+          const count = {};
+          this.semuaData.forEach(d => { count[d.kategori] = (count[d.kategori] || 0) + 1; });
+          return Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
+        },
+        filteredData() {
+          return this.semuaData.filter(item => {
+            const kat = (item.kategori || '').toLowerCase();
+            let cocokKat = false;
+            if (this.filterAktif === 'Semua') {
+              cocokKat = true;
+            } else if (this.filterAktif === 'Lainnya') {
+              cocokKat = !this.kategoriStandar.some(k => kat.includes(k));
+            } else {
+              cocokKat = kat.includes(this.filterAktif.toLowerCase());
+            }
+            const teks = `${item.nama} ${item.lokasi} ${item.deskripsi} ${item.kategori}`.toLowerCase();
+            const cocokCari = !this.kataKunci || teks.includes(this.kataKunci);
+            return cocokKat && cocokCari;
+          });
         }
-      });
-    }
+      },
+      methods: {
+        bukaModeDaftar() {
+          history.replaceState(null, '', '#daftar-laporan');
+          this.modeDaftar = true;
+          this.$nextTick(() => {
+            this.$refs.daftarSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        },
+        bukaModeForm() {
+          history.replaceState(null, '', '#buat-laporan');
+          this.modeDaftar = false;
+          this.$nextTick(() => {
+            this.$refs.formSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        },
+        bukaModeSemua(resetUrl = true) {
+          if (resetUrl) history.replaceState(null, '', window.location.pathname);
+          this.modeDaftar = false;
+        },
+        onKategoriChange() {
+          if (this.form.kategori === 'Lainnya') {
+            this.$nextTick(() => this.$refs.kategoriLainnyaEl?.focus());
+          } else {
+            this.form.kategoriLainnya = '';
+          }
+        },
+        klikTombolAdmin() {
+          if (this.adminPass) {
+            this.adminPass = '';
+            sessionStorage.removeItem('adminPass');
+          } else {
+            this.loginError = false;
+            this.adminPassInput = '';
+            this.showAdminModal = true;
+            this.$nextTick(() => this.$refs.adminPassInputEl?.focus());
+          }
+        },
+        tutupModalAdmin() {
+          this.showAdminModal = false;
+        },
+        async loginAdmin() {
+          try {
+            const res = await fetch('/api/admin/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ password: this.adminPassInput })
+            });
+            if (!res.ok) throw new Error();
+            this.adminPass = this.adminPassInput;
+            sessionStorage.setItem('adminPass', this.adminPass);
+            this.tutupModalAdmin();
+          } catch {
+            this.loginError = true;
+          }
+        },
+        async ubahStatus(id, statusBaru) {
+          try {
+            const res = await fetch(`/api/pengaduan/${id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-admin-pass': this.adminPass
+              },
+              body: JSON.stringify({ status: statusBaru })
+            });
+            if (!res.ok) throw new Error();
+            await this.muatLaporan();
+          } catch {
+            alert('Gagal mengubah status. Sesi admin mungkin tidak valid.');
+          }
+        },
+        async hapusLaporan(id) {
+          if (!confirm('Yakin ingin menghapus laporan ini secara permanen?')) return;
+          try {
+            const res = await fetch(`/api/pengaduan/${id}`, {
+              method: 'DELETE',
+              headers: { 'x-admin-pass': this.adminPass }
+            });
+            if (!res.ok) throw new Error();
+            await this.muatLaporan();
+          } catch {
+            alert('Gagal menghapus laporan.');
+          }
+        },
+        async cekHealth() {
+          try {
+            const res = await fetch('/api/health?t=' + Date.now(), { cache: 'no-store' });
+            this.statusOnline = res.ok;
+          } catch {
+            this.statusOnline = false;
+          }
+        },
+        handleFotoChange(e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxW = 900;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              this.form.fotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        },
+        hapusFoto() {
+          this.form.fotoBase64 = '';
+          if (this.$refs.fotoInputEl) this.$refs.fotoInputEl.value = '';
+        },
+        terapkanFilterCepat() {
+          this.filterAktif = this.quickKategori;
+          this.kataKunci = this.quickSearch.trim().toLowerCase();
+          this.bukaModeDaftar();
+        },
+        async muatLaporan() {
+          this.loadError = '';
+          try {
+            const res = await fetch('/api/pengaduan?t=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            this.semuaData = Array.isArray(json) ? json : (json.data || []);
+          } catch (err) {
+            this.loadError = err.message;
+          } finally {
+            this.isLoading = false;
+          }
+        },
+        async kirimLaporan() {
+          this.isSubmitting = true;
+          const kategoriFinal = this.form.kategori === 'Lainnya'
+            ? (this.form.kategoriLainnya || 'Lainnya')
+            : this.form.kategori;
 
-    function terapkanFilterCepat() {
-      filterAktif = document.getElementById('quick-kategori').value;
-      kataKunci = document.getElementById('quick-search').value.trim().toLowerCase();
-      updatePillUI();
-      renderList();
-      bukaModeDaftar();
-    }
+          const payload = {
+            nama: this.form.nama,
+            kategori: kategoriFinal,
+            lokasi: this.form.lokasi,
+            deskripsi: this.form.deskripsi,
+            foto: this.form.fotoBase64
+          };
 
-    async function muatLaporan() {
-      try {
-        const res = await fetch('/api/pengaduan?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        semuaData = Array.isArray(json) ? json : (json.data || []);
-        updateStatistik();
-        renderList();
-      } catch (err) {
-        document.getElementById('list-pengaduan').innerHTML =
-          `<div class="rounded-2xl border border-dashed border-rose-200 p-8 text-center text-xs text-rose-500">Gagal memuat data dari server API (${err.message}).</div>`;
-      }
-    }
-
-    function updateStatistik() {
-      const total = semuaData.length;
-      const selesai = semuaData.filter(d => (d.status || '').toLowerCase() === 'selesai').length;
-      const pending = total - selesai;
-
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-pending').textContent = pending;
-      document.getElementById('stat-selesai').textContent = selesai;
-      document.getElementById('nav-count').textContent = total;
-      document.getElementById('mobile-count').textContent = total;
-
-      if (total === 0) {
-        document.getElementById('stat-top').textContent = '-';
-      } else {
-        const count = {};
-        semuaData.forEach(d => { count[d.kategori] = (count[d.kategori] || 0) + 1; });
-        const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
-        document.getElementById('stat-top').textContent = top;
-      }
-    }
-
-    function badgeStatus(status) {
-      const s = (status || 'Menunggu').toLowerCase();
-      if (s === 'selesai') return '<span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">Selesai</span>';
-      if (s === 'diproses') return '<span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-sky-100 text-sky-700">Diproses</span>';
-      return '<span class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Menunggu</span>';
-    }
-
-    function renderList() {
-      const container = document.getElementById('list-pengaduan');
-      const filtered = semuaData.filter(item => {
-        const kat = (item.kategori || '').toLowerCase();
-        let cocokKat = false;
-        if (filterAktif === 'Semua') {
-          cocokKat = true;
-        } else if (filterAktif === 'Lainnya') {
-          cocokKat = !kategoriStandar.some(k => kat.includes(k));
-        } else {
-          cocokKat = kat.includes(filterAktif.toLowerCase());
+          try {
+            const res = await fetch('/api/pengaduan', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('Gagal menyimpan');
+            this.form = {
+              nama: '',
+              kategori: 'Jalan Rusak',
+              kategoriLainnya: '',
+              lokasi: '',
+              deskripsi: '',
+              fotoBase64: ''
+            };
+            if (this.$refs.fotoInputEl) this.$refs.fotoInputEl.value = '';
+            await this.muatLaporan();
+            this.bukaModeDaftar();
+          } catch {
+            alert('Gagal mengirim laporan. Pastikan koneksi API berjalan.');
+          } finally {
+            this.isSubmitting = false;
+          }
+        },
+        formatTanggal(createdAt) {
+          return createdAt
+            ? new Date(createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+            : 'Baru saja';
+        },
+        badgeClass(status) {
+          const s = (status || 'Menunggu').toLowerCase();
+          if (s === 'selesai') return 'bg-emerald-100 text-emerald-700';
+          if (s === 'diproses') return 'bg-sky-100 text-sky-700';
+          return 'bg-amber-100 text-amber-800';
+        },
+        badgeLabel(status) {
+          const s = (status || 'Menunggu').toLowerCase();
+          if (s === 'selesai') return 'Selesai';
+          if (s === 'diproses') return 'Diproses';
+          return 'Menunggu';
         }
-        const teks = `${item.nama} ${item.lokasi} ${item.deskripsi} ${item.kategori}`.toLowerCase();
-        const cocokCari = !kataKunci || teks.includes(kataKunci);
-        return cocokKat && cocokCari;
-      });
+      },
+      mounted() {
+        const timer = setInterval(() => {
+          this.loaderProgress += Math.floor(Math.random() * 28) + 18;
+          if (this.loaderProgress >= 100) {
+            this.loaderProgress = 100;
+            clearInterval(timer);
+            setTimeout(() => {
+              this.preloaderOpacity = 0;
+              setTimeout(() => { this.showPreloader = false; }, 450);
+            }, 180);
+          }
+        }, 70);
 
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">Belum ada laporan pada kategori ini.</div>';
-        return;
-      }
+        const params = new URLSearchParams(window.location.search);
+        if (window.location.hash === '#daftar-laporan' || params.get('view') === 'daftar') {
+          this.bukaModeDaftar();
+        }
 
-      container.innerHTML = filtered.map(item => {
-        const tanggal = item.createdAt ? new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Baru saja';
-        const kontrolAdmin = adminPass ? `
-          <div class="mt-4 pt-3 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] text-zinc-400 mr-1">Status:</span>
-              <button onclick="ubahStatus('${item._id}', 'Menunggu')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-amber-50 text-zinc-700 cursor-pointer">Menunggu</button>
-              <button onclick="ubahStatus('${item._id}', 'Diproses')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-sky-50 text-sky-700 cursor-pointer">Diproses</button>
-              <button onclick="ubahStatus('${item._id}', 'Selesai')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white editorial-border hover:bg-emerald-50 text-emerald-700 cursor-pointer">Selesai</button>
-            </div>
-            <button onclick="hapusLaporan('${item._id}')" class="px-3 py-1 rounded-full text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
-              Hapus
-            </button>
-          </div>
-        ` : '';
-
-        return `
-          <article class="rounded-2xl bg-[#F8F7F4] p-4 sm:p-5 editorial-border transition hover:border-zinc-300">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-full bg-white editorial-border text-[11px] font-semibold text-zinc-800">${item.kategori || 'Umum'}</span>
-                  <span class="text-[11px] text-zinc-400">${tanggal} • oleh ${item.nama || 'Warga'}</span>
-                </div>
-                <h4 class="text-sm font-semibold text-zinc-900 mt-2">${item.lokasi || '-'}</h4>
-                <p class="text-xs text-zinc-600 mt-1 leading-relaxed">${item.deskripsi || ''}</p>
-              </div>
-              ${badgeStatus(item.status)}
-            </div>
-            ${item.foto ? `<img src="${item.foto}" alt="Bukti lapangan" class="mt-3.5 w-full h-auto max-h-[600px] object-contain bg-zinc-100 rounded-xl editorial-border" />` : ''}
-            ${kontrolAdmin}
-          </article>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('form-pengaduan').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('btn-submit');
-      btn.disabled = true;
-      btn.innerHTML = '<span>Mengirim...</span>';
-
-      const katPilihan = document.getElementById('kategori').value;
-      const katCustom = document.getElementById('kategori-lainnya').value.trim();
-      const kategoriFinal = katPilihan === 'Lainnya' ? (katCustom || 'Lainnya') : katPilihan;
-
-      const payload = {
-        nama: document.getElementById('nama').value.trim(),
-        kategori: kategoriFinal,
-        lokasi: document.getElementById('lokasi').value.trim(),
-        deskripsi: document.getElementById('deskripsi').value.trim(),
-        foto: fotoBase64
-      };
-
-      try {
-        const res = await fetch('/api/pengaduan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+        window.addEventListener('hashchange', () => {
+          if (window.location.hash === '#daftar-laporan') this.bukaModeDaftar();
+          else if (window.location.hash === '#buat-laporan') this.bukaModeForm();
         });
-        if (!res.ok) throw new Error('Gagal menyimpan');
-        e.target.reset();
-        cekKategoriLainnya();
-        hapusFoto();
-        await muatLaporan();
-        bukaModeDaftar();
-      } catch (err) {
-        alert('Gagal mengirim laporan. Pastikan koneksi API berjalan.');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Kirim Pengaduan</span><span>→</span>';
+
+        this.cekHealth();
+        this.muatLaporan();
       }
-    });
+    }).mount('#app');
   </script>
 </body>
 </html>
