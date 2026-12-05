@@ -18,6 +18,7 @@ mongoose.connect(MONGO_URL)
 const pengaduanSchema = new mongoose.Schema({
   nama: { type: String, required: true },
   kategori: { type: String, required: true },
+  wilayah: { type: String, default: 'Cimahi Tengah' },
   lokasi: { type: String, required: true },
   deskripsi: { type: String, required: true },
   foto: { type: String, default: '' },
@@ -27,7 +28,6 @@ const pengaduanSchema = new mongoose.Schema({
 
 const Pengaduan = mongoose.model('Pengaduan', pengaduanSchema);
 
-// Middleware cek akses admin
 function cekAdmin(req, res, next) {
   const pass = req.headers['x-admin-pass'];
   if (pass !== ADMIN_PASS) {
