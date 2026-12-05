@@ -29,6 +29,7 @@
 </head>
 <body class="antialiased selection:bg-zinc-900 selection:text-white">
 
+  <!-- Preloader Minimalis -->
   <div id="preloader" class="fixed inset-0 z-50 bg-[#F8F7F4] flex flex-col justify-between p-8 md:p-14 transition-opacity duration-500">
     <div class="text-sm font-semibold tracking-tight text-zinc-900 text-center">LaporCimahi.</div>
     <div class="my-auto">
@@ -39,9 +40,10 @@
         <div id="loader-bar" class="h-full bg-zinc-900 w-0 transition-all duration-150"></div>
       </div>
     </div>
-    <div class="text-xs text-zinc-400 text-center">Kota Cimahi • Sistem Aspirasi Infrastruktur</div>
+    <div class="text-xs text-zinc-400 text-center">Jl. Mahar Martanegara • Sistem Aspirasi Infrastruktur</div>
   </div>
 
+  <!-- Modal Login Admin -->
   <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-[28px] p-6 md:p-8 max-w-sm w-full editorial-border shadow-xl">
       <div class="flex items-center justify-between mb-4">
@@ -61,17 +63,18 @@
     </div>
   </div>
 
+  <!-- Navbar Bersih -->
   <header class="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-zinc-900/[0.06]">
     <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2">
-      <a href="#" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
+      <a href="#" onclick="bukaModeSemua(event)" class="text-base sm:text-lg font-bold tracking-tight text-zinc-950 flex items-center gap-2 shrink-0">
         <span>LaporCimahi</span>
         <span class="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700">PaaS K5</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-600">
-        <a href="#statistik" class="hover:text-zinc-950 transition">Statistik</a>
-        <a href="#buat-laporan" class="hover:text-zinc-950 transition">Buat Laporan</a>
-        <a href="#daftar-laporan" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
+        <a href="#statistik" onclick="bukaModeSemua()" class="hover:text-zinc-950 transition">Statistik</a>
+        <a href="#buat-laporan" onclick="bukaModeForm(event)" class="hover:text-zinc-950 transition">Buat Laporan</a>
+        <a href="#daftar-laporan" onclick="bukaModeDaftar(event)" id="nav-daftar-link" class="hover:text-zinc-950 transition">Daftar Pengaduan</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -85,28 +88,31 @@
           🔒 Admin
         </button>
 
-        <a href="#buat-laporan" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
-          Lapor
+        <a href="#daftar-laporan" onclick="bukaModeDaftar(event)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition shrink-0">
+          <span>Daftar</span>
+          <span id="nav-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-12 sm:space-y-16">
+  <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-20 space-y-10 sm:space-y-16">
 
-    <section class="relative">
-      <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[340px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-12 pb-20 sm:py-16 shadow-sm">
+    <!-- Hero Section -->
+    <section id="hero-section" class="relative">
+      <div class="hero-bg rounded-[24px] sm:rounded-[36px] min-h-[320px] sm:min-h-[430px] flex flex-col items-center justify-center text-center px-5 sm:px-8 pt-10 pb-20 sm:py-16 shadow-sm">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/95 text-[11px] sm:text-xs font-medium mb-4 border border-white/20">
-          Cimahi Tengah • Cimahi Selatan • Cimahi Utara
+          Koridor Jl. Mahar Martanegara • Kota Cimahi
         </span>
         <h1 class="text-2xl sm:text-5xl md:text-[54px] font-medium tracking-tight text-white leading-[1.15] max-w-2xl">
           Laporkan kerusakan.<br/>Wujudkan kota nyaman.
         </h1>
         <p class="mt-3 sm:mt-4 text-xs sm:text-base text-white/85 max-w-lg font-normal leading-relaxed">
-          Pantau dan sampaikan kondisi fasilitas umum di seluruh kecamatan Kota Cimahi secara real-time beserta bukti foto lapangan.
+          Pantau dan sampaikan kondisi fasilitas umum secara real-time beserta bukti foto lapangan.
         </p>
       </div>
 
+      <!-- Floating Filter Bar -->
       <div class="max-w-3xl mx-auto -mt-12 sm:-mt-8 relative z-10 px-2 sm:px-4">
         <div class="bg-white rounded-3xl md:rounded-full p-4 md:p-2.5 md:pl-6 shadow-lg shadow-zinc-900/5 editorial-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-2">
           <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80">
@@ -118,16 +124,12 @@
                 <option value="Sampah">Sampah Menumpuk</option>
                 <option value="Lampu Jalan">Lampu Jalan Mati</option>
                 <option value="Drainase">Drainase Tersumbat</option>
+                <option value="Lainnya">Kategori Lainnya</option>
               </select>
             </div>
             <div class="py-2.5 md:py-1 md:px-4">
               <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Wilayah</label>
-              <select id="quick-wilayah" class="w-full text-xs font-medium text-zinc-800 bg-transparent focus:outline-none cursor-pointer">
-                <option value="Semua">Semua Wilayah Cimahi</option>
-                <option value="Cimahi Tengah">Cimahi Tengah</option>
-                <option value="Cimahi Selatan">Cimahi Selatan</option>
-                <option value="Cimahi Utara">Cimahi Utara</option>
-              </select>
+              <div class="text-xs font-medium text-zinc-800 truncate">Jl. Mahar Martanegara</div>
             </div>
             <div class="pt-2.5 md:py-1 md:pl-4">
               <label class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-0.5">Cari Laporan</label>
@@ -143,27 +145,21 @@
         </div>
       </div>
 
-      <div class="mt-8 sm:mt-10 text-center px-2">
-        <p class="text-[11px] sm:text-xs text-zinc-400 font-medium mb-3 sm:mb-4">Terintegrasi dengan layanan infrastruktur & cloud</p>
-        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 sm:gap-12 text-zinc-400 font-semibold text-xs sm:text-sm tracking-tight">
-          <span>PEMKOT CIMAHI</span>
-          <span>DINAS PUPR</span>
-          <span>DLH CIMAHI</span>
-          <span>DISHUB</span>
-          <span>CLOUD PAAS</span>
-        </div>
+      <!-- Tombol Navigasi Cepat Khusus Mobile -->
+      <div class="lg:hidden grid grid-cols-2 gap-2.5 mt-6 px-2">
+        <button onclick="bukaModeForm()" class="py-3 px-4 rounded-2xl bg-zinc-900 text-white text-xs font-medium text-center shadow-sm cursor-pointer">
+          + Buat Laporan
+        </button>
+        <button onclick="bukaModeDaftar()" class="py-3 px-4 rounded-2xl bg-white editorial-border text-zinc-900 text-xs font-medium text-center shadow-sm cursor-pointer">
+          📋 Daftar Pengaduan (<span id="mobile-count">0</span>)
+        </button>
       </div>
     </section>
 
+    <!-- Statistik -->
     <section id="statistik" class="space-y-6 sm:space-y-8">
-      <div class="text-center max-w-xl mx-auto px-2">
-        <h2 class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900">
-          Pelaporan warga yang transparan, terukur, dan langsung terhubung ke pusat data.
-        </h2>
-      </div>
-
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Total Laporan</span>
           <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
             <span id="stat-total" class="text-4xl sm:text-5xl font-normal tracking-tighter text-zinc-950">0</span>
@@ -171,7 +167,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Menunggu / Proses</span>
           <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
             <span id="stat-pending" class="text-4xl sm:text-5xl font-normal tracking-tighter text-amber-600">0</span>
@@ -179,7 +175,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Selesai Ditangani</span>
           <div class="mt-3 sm:mt-4 flex items-baseline gap-1">
             <span id="stat-selesai" class="text-4xl sm:text-5xl font-normal tracking-tighter text-emerald-600">0</span>
@@ -187,7 +183,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[135px] sm:min-h-[155px]">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 editorial-border flex flex-col justify-between min-h-[125px] sm:min-h-[155px]">
           <span class="text-[11px] sm:text-xs text-zinc-400 font-medium">Kategori Terbanyak</span>
           <div class="mt-3 sm:mt-4">
             <span id="stat-top" class="text-lg sm:text-2xl font-medium tracking-tight text-zinc-900 break-words">-</span>
@@ -196,13 +192,15 @@
       </div>
     </section>
 
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+    <!-- Main Workspace -->
+    <section id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
 
+      <!-- Form Buat Laporan -->
       <div id="buat-laporan" class="lg:col-span-5 bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
         <div class="mb-5 sm:mb-6">
           <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Formulir Warga</span>
           <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-1">Buat Laporan Baru</h3>
-          <p class="text-xs text-zinc-500 mt-1">Pilih kecamatan wilayah Cimahi, isi patokan lokasi, dan lampirkan foto bukti.</p>
+          <p class="text-xs text-zinc-500 mt-1">Lengkapi detail lokasi sekitar Jl. Mahar Martanegara dan lampirkan foto bukti.</p>
         </div>
 
         <form id="form-pengaduan" class="space-y-4">
@@ -212,32 +210,25 @@
               class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Kategori Kerusakan</label>
-              <select id="kategori" required
-                class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition">
-                <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
-                <option value="Sampah">Sampah Menumpuk</option>
-                <option value="Lampu Jalan">Lampu Jalan Mati</option>
-                <option value="Drainase">Drainase Tersumbat</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1.5">Wilayah Kecamatan</label>
-              <select id="wilayah" required
-                class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition">
-                <option value="Cimahi Tengah">Cimahi Tengah</option>
-                <option value="Cimahi Selatan">Cimahi Selatan</option>
-                <option value="Cimahi Utara">Cimahi Utara</option>
-              </select>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1.5">Kategori Kerusakan</label>
+            <select id="kategori" required onchange="cekKategoriLainnya()"
+              class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition">
+              <option value="Jalan Rusak">Jalan Rusak / Berlubang</option>
+              <option value="Sampah">Sampah Menumpuk</option>
+              <option value="Lampu Jalan">Lampu Jalan Mati</option>
+              <option value="Drainase">Drainase Tersumbat</option>
+              <option value="Lainnya">Lainnya (Ketik Sendiri)</option>
+            </select>
+            <div id="wrap-kategori-lainnya" class="hidden mt-2.5">
+              <input type="text" id="kategori-lainnya" placeholder="Ketik jenis kategori kerusakan (misal: Trotoar Rusak)..."
+                class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-900/30 text-sm focus:outline-none focus:border-zinc-900 transition" />
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">Lokasi / Patokan</label>
-            <input type="text" id="lokasi" required placeholder="Contoh: Jl. Mahar Martanegara (Depan SMKN 1 Cimahi)"
+            <input type="text" id="lokasi" required placeholder="Contoh: Depan SMKN 1 Cimahi"
               class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F4] editorial-border text-sm focus:outline-none focus:border-zinc-900 transition" />
           </div>
 
@@ -250,12 +241,12 @@
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">Foto Bukti Lapangan</label>
             <label for="foto-input" class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border border-dashed border-zinc-300 bg-[#F8F7F4] hover:bg-zinc-100/80 cursor-pointer transition text-center">
-              <span class="text-xs font-medium text-zinc-700">Ambil Foto Kamera / Pilih Galeri</span>
+              <span class="text-xs font-medium text-zinc-700">Pilih Foto dari Galeri</span>
               <span class="text-[11px] text-zinc-400 mt-0.5">Otomatis dikompres agar ringan</span>
-              <input id="foto-input" type="file" accept="image/*" capture="environment" class="hidden" />
+              <input id="foto-input" type="file" accept="image/*" class="hidden" />
             </label>
             <div id="preview-wrap" class="hidden mt-3 relative">
-              <img id="preview-img" class="w-full h-40 object-cover rounded-2xl editorial-border" />
+              <img id="preview-img" class="w-full h-auto max-h-80 object-contain bg-zinc-100 rounded-2xl editorial-border" />
               <button type="button" onclick="hapusFoto()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-zinc-900/80 text-white text-[11px] hover:bg-zinc-950">Hapus</button>
             </div>
           </div>
@@ -268,6 +259,7 @@
         </form>
       </div>
 
+      <!-- Riwayat / Daftar Pengaduan -->
       <div id="daftar-laporan" class="lg:col-span-7 space-y-5">
         <div class="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 editorial-border">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-zinc-100">
@@ -278,29 +270,30 @@
               </div>
               <h3 class="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 mt-0.5">Daftar Pengaduan Masuk</h3>
             </div>
-            <button onclick="muatLaporan()" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
-              ↻ Muat Ulang
-            </button>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button id="btn-kembali-form" onclick="bukaModeSemua()" class="hidden px-3.5 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition cursor-pointer">
+                + Buat Laporan
+              </button>
+              <button onclick="muatLaporan()" class="px-3.5 py-1.5 rounded-full editorial-border text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 transition cursor-pointer">
+                ↻ Muat Ulang
+              </button>
+            </div>
           </div>
 
-          <div id="filter-pills" class="flex flex-wrap gap-2 pt-4 pb-2">
+          <!-- Filter Pills -->
+          <div id="filter-pills" class="flex flex-wrap gap-2 py-4">
             <button data-kat="Semua" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 text-white transition cursor-pointer">Semua</button>
             <button data-kat="Jalan Rusak" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Jalan Rusak</button>
             <button data-kat="Sampah" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Sampah</button>
             <button data-kat="Lampu Jalan" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lampu Jalan</button>
             <button data-kat="Drainase" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Drainase</button>
+            <button data-kat="Lainnya" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Lainnya</button>
           </div>
 
-          <div id="wilayah-pills" class="flex flex-wrap gap-2 pb-4 border-b border-zinc-100">
-            <button data-wil="Semua" class="wil-btn px-3 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-white transition cursor-pointer">Semua Wilayah</button>
-            <button data-wil="Cimahi Tengah" class="wil-btn px-3 py-1 rounded-full text-[11px] font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Cimahi Tengah</button>
-            <button data-wil="Cimahi Selatan" class="wil-btn px-3 py-1 rounded-full text-[11px] font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Cimahi Selatan</button>
-            <button data-wil="Cimahi Utara" class="wil-btn px-3 py-1 rounded-full text-[11px] font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer">Cimahi Utara</button>
-          </div>
-
-          <div id="list-pengaduan" class="space-y-4 mt-4">
+          <!-- List Container -->
+          <div id="list-pengaduan" class="space-y-4 mt-1">
             <div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">
-              Memuat data pengaduan...
+              Memuat riwayat pengaduan...
             </div>
           </div>
         </div>
@@ -310,16 +303,62 @@
   </main>
 
   <footer class="border-t border-zinc-900/[0.06] py-8 px-4 text-center text-xs text-zinc-400">
-    LaporCimahi • Layanan Aspirasi Infrastruktur Kota Cimahi — PaaS Kelompok 5 (XII SIJA B)
+    LaporCimahi • Layanan Aspirasi Infrastruktur Jl. Mahar Martanegara — PaaS Kelompok 5 (XII SIJA B)
   </footer>
 
   <script>
     let semuaData = [];
     let filterAktif = 'Semua';
-    let wilayahAktif = 'Semua';
     let kataKunci = '';
     let fotoBase64 = '';
     let adminPass = sessionStorage.getItem('adminPass') || '';
+    const kategoriStandar = ['jalan rusak', 'sampah', 'lampu jalan', 'drainase'];
+
+    // Navigasi Direct ke Daftar Pengaduan / Form
+    function bukaModeDaftar(e) {
+      if (e) e.preventDefault();
+      history.replaceState(null, '', '#daftar-laporan');
+      document.getElementById('buat-laporan').classList.add('hidden');
+      const daftar = document.getElementById('daftar-laporan');
+      daftar.classList.remove('lg:col-span-7');
+      daftar.classList.add('lg:col-span-12');
+      document.getElementById('btn-kembali-form').classList.remove('hidden');
+      document.getElementById('nav-daftar-link').classList.add('text-zinc-950', 'font-semibold');
+      daftar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaModeForm(e) {
+      if (e) e.preventDefault();
+      history.replaceState(null, '', '#buat-laporan');
+      bukaModeSemua();
+      document.getElementById('buat-laporan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaModeSemua(e) {
+      if (e) e.preventDefault();
+      if (e) history.replaceState(null, '', window.location.pathname);
+      document.getElementById('buat-laporan').classList.remove('hidden');
+      const daftar = document.getElementById('daftar-laporan');
+      daftar.classList.remove('lg:col-span-12');
+      daftar.classList.add('lg:col-span-7');
+      document.getElementById('btn-kembali-form').classList.add('hidden');
+      document.getElementById('nav-daftar-link').classList.remove('text-zinc-950', 'font-semibold');
+    }
+
+    function cekKategoriLainnya() {
+      const val = document.getElementById('kategori').value;
+      const wrap = document.getElementById('wrap-kategori-lainnya');
+      const input = document.getElementById('kategori-lainnya');
+      if (val === 'Lainnya') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+        input.focus();
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+        input.value = '';
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       let progress = 0;
@@ -341,9 +380,23 @@
         barEl.style.width = progress + '%';
       }, 70);
 
+      // Cek apakah URL langsung menuju #daftar-laporan atau ?view=daftar
+      const params = new URLSearchParams(window.location.search);
+      if (window.location.hash === '#daftar-laporan' || params.get('view') === 'daftar') {
+        bukaModeDaftar();
+      }
+
       updateAdminUI();
       cekHealth();
       muatLaporan();
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#daftar-laporan') {
+        bukaModeDaftar();
+      } else if (window.location.hash === '#buat-laporan') {
+        bukaModeForm();
+      }
     });
 
     function updateAdminUI() {
@@ -431,7 +484,7 @@
 
     async function cekHealth() {
       try {
-        const res = await fetch('/api/health');
+        const res = await fetch('/api/health?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
           document.getElementById('status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
           document.getElementById('status-text').textContent = 'Sistem Online';
@@ -481,14 +534,6 @@
       });
     });
 
-    document.querySelectorAll('.wil-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        wilayahAktif = btn.dataset.wil;
-        updateWilayahUI();
-        renderList();
-      });
-    });
-
     function updatePillUI() {
       document.querySelectorAll('.pill-btn').forEach(b => {
         if (b.dataset.kat === filterAktif) {
@@ -499,36 +544,25 @@
       });
     }
 
-    function updateWilayahUI() {
-      document.querySelectorAll('.wil-btn').forEach(b => {
-        if (b.dataset.wil === wilayahAktif) {
-          b.className = 'wil-btn px-3 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-white transition cursor-pointer';
-        } else {
-          b.className = 'wil-btn px-3 py-1 rounded-full text-[11px] font-medium bg-[#F8F7F4] text-zinc-600 hover:text-zinc-950 transition cursor-pointer';
-        }
-      });
-    }
-
     function terapkanFilterCepat() {
       filterAktif = document.getElementById('quick-kategori').value;
-      wilayahAktif = document.getElementById('quick-wilayah').value;
       kataKunci = document.getElementById('quick-search').value.trim().toLowerCase();
       updatePillUI();
-      updateWilayahUI();
       renderList();
-      document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });
+      bukaModeDaftar();
     }
 
     async function muatLaporan() {
       try {
-        const res = await fetch('/api/pengaduan');
+        const res = await fetch('/api/pengaduan?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         semuaData = Array.isArray(json) ? json : (json.data || []);
         updateStatistik();
         renderList();
       } catch (err) {
         document.getElementById('list-pengaduan').innerHTML =
-          '<div class="rounded-2xl border border-dashed border-rose-200 p-8 text-center text-xs text-rose-500">Gagal memuat data dari server API.</div>';
+          `<div class="rounded-2xl border border-dashed border-rose-200 p-8 text-center text-xs text-rose-500">Gagal memuat data dari server API (${err.message}).</div>`;
       }
     }
 
@@ -540,6 +574,8 @@
       document.getElementById('stat-total').textContent = total;
       document.getElementById('stat-pending').textContent = pending;
       document.getElementById('stat-selesai').textContent = selesai;
+      document.getElementById('nav-count').textContent = total;
+      document.getElementById('mobile-count').textContent = total;
 
       if (total === 0) {
         document.getElementById('stat-top').textContent = '-';
@@ -561,22 +597,27 @@
     function renderList() {
       const container = document.getElementById('list-pengaduan');
       const filtered = semuaData.filter(item => {
-        const cocokKat = filterAktif === 'Semua' || (item.kategori || '').toLowerCase().includes(filterAktif.toLowerCase());
-        const itemWil = (item.wilayah || 'Cimahi Tengah').toLowerCase();
-        const cocokWil = wilayahAktif === 'Semua' || itemWil === wilayahAktif.toLowerCase();
-        const teks = `${item.nama} ${item.wilayah || ''} ${item.lokasi} ${item.deskripsi} ${item.kategori}`.toLowerCase();
+        const kat = (item.kategori || '').toLowerCase();
+        let cocokKat = false;
+        if (filterAktif === 'Semua') {
+          cocokKat = true;
+        } else if (filterAktif === 'Lainnya') {
+          cocokKat = !kategoriStandar.some(k => kat.includes(k));
+        } else {
+          cocokKat = kat.includes(filterAktif.toLowerCase());
+        }
+        const teks = `${item.nama} ${item.lokasi} ${item.deskripsi} ${item.kategori}`.toLowerCase();
         const cocokCari = !kataKunci || teks.includes(kataKunci);
-        return cocokKat && cocokWil && cocokCari;
+        return cocokKat && cocokCari;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">Belum ada laporan pada kategori atau wilayah ini.</div>';
+        container.innerHTML = '<div class="rounded-2xl border border-dashed border-zinc-200 p-10 text-center text-xs text-zinc-400">Belum ada laporan pada kategori ini.</div>';
         return;
       }
 
       container.innerHTML = filtered.map(item => {
         const tanggal = item.createdAt ? new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Baru saja';
-        const wilayahBadge = item.wilayah ? `<span class="px-2.5 py-0.5 rounded-full bg-zinc-200/70 text-[11px] font-medium text-zinc-700">${item.wilayah}</span>` : '';
         const kontrolAdmin = adminPass ? `
           <div class="mt-4 pt-3 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -597,7 +638,6 @@
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full bg-white editorial-border text-[11px] font-semibold text-zinc-800">${item.kategori || 'Umum'}</span>
-                  ${wilayahBadge}
                   <span class="text-[11px] text-zinc-400">${tanggal} • oleh ${item.nama || 'Warga'}</span>
                 </div>
                 <h4 class="text-sm font-semibold text-zinc-900 mt-2">${item.lokasi || '-'}</h4>
@@ -605,7 +645,7 @@
               </div>
               ${badgeStatus(item.status)}
             </div>
-            ${item.foto ? `<img src="${item.foto}" alt="Bukti lapangan" class="mt-3.5 w-full h-44 object-cover rounded-xl editorial-border" />` : ''}
+            ${item.foto ? `<img src="${item.foto}" alt="Bukti lapangan" class="mt-3.5 w-full h-auto max-h-[600px] object-contain bg-zinc-100 rounded-xl editorial-border" />` : ''}
             ${kontrolAdmin}
           </article>
         `;
@@ -618,10 +658,13 @@
       btn.disabled = true;
       btn.innerHTML = '<span>Mengirim...</span>';
 
+      const katPilihan = document.getElementById('kategori').value;
+      const katCustom = document.getElementById('kategori-lainnya').value.trim();
+      const kategoriFinal = katPilihan === 'Lainnya' ? (katCustom || 'Lainnya') : katPilihan;
+
       const payload = {
         nama: document.getElementById('nama').value.trim(),
-        kategori: document.getElementById('kategori').value,
-        wilayah: document.getElementById('wilayah').value,
+        kategori: kategoriFinal,
         lokasi: document.getElementById('lokasi').value.trim(),
         deskripsi: document.getElementById('deskripsi').value.trim(),
         foto: fotoBase64
@@ -635,8 +678,10 @@
         });
         if (!res.ok) throw new Error('Gagal menyimpan');
         e.target.reset();
+        cekKategoriLainnya();
         hapusFoto();
         await muatLaporan();
+        bukaModeDaftar();
       } catch (err) {
         alert('Gagal mengirim laporan. Pastikan koneksi API berjalan.');
       } finally {
